@@ -1,0 +1,347 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Ticket Details | VLOMS</title>
+
+    
+<style>
+    * {
+        box-sizing: border-box;
+    }
+
+    body {
+        margin: 0;
+        padding: 30px 24px;
+        font-family: Arial, sans-serif;
+        background: #0B1120;
+        color: #F1F5F9;
+    }
+
+    .container {
+        max-width: 1050px;
+        margin: auto;
+    }
+
+    .back-link {
+        display: inline-block;
+        margin-bottom: 24px;
+        color: #38BDF8;
+        text-decoration: none;
+        font-weight: bold;
+        font-size: 14px;
+    }
+
+    .back-link:hover {
+        color: #7DD3FC;
+    }
+
+    h1 {
+        color: #F1F5F9;
+        font-size: 28px;
+        margin-bottom: 8px;
+    }
+
+    .subtitle {
+        color: #94A3B8;
+        margin-bottom: 28px;
+        font-size: 14px;
+    }
+
+    .card {
+        background: #151F32;
+        border: 1px solid #263750;
+        padding: 25px;
+        border-radius: 13px;
+        margin-bottom: 20px;
+        box-shadow: 0 8px 24px rgba(0,0,0,.16);
+        transition: border-color .2s ease, transform .2s ease;
+    }
+
+    .card:hover {
+        border-color: #2563EB;
+        transform: translateY(-2px);
+    }
+
+    .card h2 {
+        margin: 0 0 22px;
+        padding-bottom: 14px;
+        border-bottom: 1px solid #263750;
+        color: #38BDF8;
+        font-size: 19px;
+    }
+
+    .details-grid {
+        display: grid;
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        gap: 24px 30px;
+    }
+
+    .detail {
+        min-width: 0;
+    }
+
+    .detail label {
+        display: block;
+        color: #94A3B8;
+        font-size: 12px;
+        margin-bottom: 8px;
+    }
+
+    .detail p {
+        margin: 0;
+        color: #F1F5F9;
+        font-weight: 600;
+        font-size: 14px;
+        line-height: 1.6;
+        overflow-wrap: anywhere;
+    }
+
+    .status {
+        display: inline-block;
+        padding: 7px 15px;
+        border-radius: 20px;
+        background: #422F0A;
+        color: #FBBF24;
+        font-size: 12px;
+        font-weight: bold;
+    }
+
+    .remarks {
+        white-space: pre-wrap;
+        line-height: 1.7;
+    }
+
+    .print-ticket-container {
+        text-align: center;
+        margin: 28px 0 10px;
+    }
+
+    .print-ticket-btn {
+        background: #2563EB;
+        color: white;
+        padding: 12px 28px;
+        border: 1px solid #3B82F6;
+        border-radius: 8px;
+        cursor: pointer;
+        font-weight: bold;
+        font-size: 14px;
+        transition: background .2s ease, transform .2s ease;
+    }
+
+    .print-ticket-btn:hover {
+        background: #1D4ED8;
+        transform: translateY(-2px);
+    }
+
+    @media (max-width: 650px) {
+        body {
+            padding: 20px 14px;
+        }
+
+        .details-grid {
+            grid-template-columns: 1fr;
+            gap: 18px;
+        }
+
+        .card {
+            padding: 19px;
+        }
+    }
+
+    @media print {
+        @page {
+            size: A4 portrait;
+            margin: 10mm;
+        }
+
+        body {
+            background: white !important;
+            color: black !important;
+            padding: 0 !important;
+            font-size: 10px !important;
+        }
+
+        .container {
+            width: 100% !important;
+            max-width: 100% !important;
+        }
+
+        .back-link,
+        .print-ticket-container {
+            display: none !important;
+        }
+
+        h1, .card h2, .detail p {
+            color: black !important;
+        }
+
+        .subtitle, .detail label {
+            color: #555 !important;
+        }
+
+        .card {
+            background: white !important;
+            border: 1px solid #ccc !important;
+            box-shadow: none !important;
+            padding: 14px !important;
+            margin-bottom: 12px !important;
+            break-inside: avoid;
+        }
+
+        .card h2 {
+            border-bottom: 1px solid #ccc !important;
+        }
+
+        .status {
+            background: #eee !important;
+            color: black !important;
+        }
+    }
+</style>
+
+</head>
+
+<body>
+<div class="container">
+
+    <a href="{% url 'violation_tickets' %}" class="back-link">
+        ← Back to Violation Tickets
+    </a>
+
+    <h1>Ticket Details</h1>
+    <p class="subtitle">Complete information about this violation ticket.</p>
+
+    <div class="card">
+        <h2>Ticket Information</h2>
+
+        <div class="details-grid">
+            <div class="detail">
+                <label>Ticket Number</label>
+                <p>{{ ticket.ticket_number }}</p>
+            </div>
+
+            <div class="detail">
+                <label>Ticket Status</label>
+                <p><span class="status">{{ ticket.status }}</span></p>
+            </div>
+
+            <div class="detail">
+                <label>Violation Date</label>
+                <p>{{ ticket.violation_date|date:"M d, Y h:i A" }}</p>
+            </div>
+
+            <div class="detail">
+                <label>Penalty Amount</label>
+                <p>₱{{ ticket.penalty_amount|floatformat:2 }}</p>
+            </div>
+
+            <div class="detail">
+                <label>Issuing Officer</label>
+                <p>{{ ticket.officer.username }}</p>
+            </div>
+
+            <div class="detail">
+                <label>Date Recorded</label>
+                <p>{{ ticket.created_at|date:"M d, Y h:i A" }}</p>
+            </div>
+        </div>
+    </div>
+
+    <div class="card">
+        <h2>Violator Information</h2>
+
+        <div class="details-grid">
+            <div class="detail">
+                <label>Full Name</label>
+                <p>
+                    {{ ticket.violator.first_name }}
+                    {% if ticket.violator.middle_name %}
+                        {{ ticket.violator.middle_name }}
+                    {% endif %}
+                    {{ ticket.violator.last_name }}
+                    {% if ticket.violator.suffix %}
+                        {{ ticket.violator.suffix }}
+                    {% endif %}
+                </p>
+            </div>
+
+            <div class="detail">
+                <label>Contact Number</label>
+                <p>{{ ticket.violator.contact_number|default:"Not provided" }}</p>
+            </div>
+
+            <div class="detail">
+                <label>Address</label>
+                <p>{{ ticket.violator.address }}</p>
+            </div>
+        </div>
+    </div>
+
+    <div class="card">
+        <h2>Vehicle Information</h2>
+
+        <div class="details-grid">
+            <div class="detail">
+                <label>Plate Number</label>
+                <p>{{ ticket.vehicle.plate_number }}</p>
+            </div>
+
+            <div class="detail">
+                <label>Vehicle Type</label>
+                <p>{{ ticket.vehicle.vehicle_type }}</p>
+            </div>
+
+            <div class="detail">
+                <label>Make and Model</label>
+                <p>{{ ticket.vehicle.make }} {{ ticket.vehicle.model }}</p>
+            </div>
+
+            <div class="detail">
+                <label>Color</label>
+                <p>{{ ticket.vehicle.color|default:"Not provided" }}</p>
+            </div>
+        </div>
+    </div>
+
+    <div class="card">
+        <h2>Violation Information</h2>
+
+        <div class="details-grid">
+            <div class="detail">
+                <label>Ordinance Number</label>
+                <p>{{ ticket.ordinance.ordinance_number }}</p>
+            </div>
+
+            <div class="detail">
+                <label>Violation Name</label>
+                <p>{{ ticket.ordinance.violation_name }}</p>
+            </div>
+
+            <div class="detail">
+                <label>Location</label>
+                <p>{{ ticket.location.location_name }}</p>
+            </div>
+
+            <div class="detail">
+                <label>Barangay / Municipality</label>
+                <p>{{ ticket.location.barangay }}, {{ ticket.location.municipality }}</p>
+            </div>
+
+            <div class="detail">
+                <label>Remarks</label>
+                <p class="remarks">{{ ticket.remarks|default:"No remarks provided." }}</p>
+            </div>
+        </div>
+    </div>
+
+            <div class="print-ticket-container">
+                <button onclick="window.print()" class="print-ticket-btn">
+                    Print Ticket
+                </button>
+            </div>
+</div>
+</body>
+</html>

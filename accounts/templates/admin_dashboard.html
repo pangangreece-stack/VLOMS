@@ -1,0 +1,800 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>VLOMS | Admin Dashboard</title>
+
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: Arial, sans-serif;
+        }
+
+        body {
+            min-height: 100vh;
+            background: #0B1120;
+            color: #F1F5F9;
+        }
+
+        /* SIDEBAR */
+        .sidebar {
+            width: 255px;
+            height: 100vh;
+            position: fixed;
+            top: 0;
+            left: 0;
+            z-index: 10;
+            padding: 28px 16px;
+            background: #111C30;
+            border-right: 1px solid rgba(56, 189, 248, 0.15);
+            display: flex;
+            flex-direction: column;
+        }
+
+        .sidebar h2 {
+            text-align: center;
+            font-size: 27px;
+            letter-spacing: 1px;
+            color: #F1F5F9;
+            margin-bottom: 42px;
+        }
+
+        .sidebar h2 span {
+            color: #38BDF8;
+        }
+
+        .sidebar-label {
+            color: #64748B;
+            font-size: 10px;
+            font-weight: bold;
+            letter-spacing: 1.5px;
+            padding: 0 13px;
+            margin-bottom: 12px;
+        }
+
+        .sidebar a {
+            display: flex;
+            align-items: center;
+            gap: 13px;
+            color: #CBD5E1;
+            text-decoration: none;
+            padding: 13px 14px;
+            margin-bottom: 7px;
+            border-radius: 8px;
+            font-size: 14px;
+            transition: all 0.3s ease;
+        }
+
+        .sidebar a .nav-icon {
+            width: 22px;
+            text-align: center;
+            font-size: 17px;
+        }
+
+        .sidebar a:hover {
+            background: rgba(37, 99, 235, 0.13);
+            color: #38BDF8;
+            transform: translateX(4px);
+        }
+
+        .sidebar a.active {
+            background: linear-gradient(135deg, #2563EB, #1D4ED8);
+            color: #FFFFFF;
+            box-shadow: 0 4px 15px rgba(37, 99, 235, 0.25);
+        }
+
+        .sidebar .logout-link {
+            margin-top: auto;
+            color: #FCA5A5;
+            border-top: 1px solid rgba(148, 163, 184, 0.12);
+            border-radius: 0;
+            padding-top: 20px;
+        }
+
+        .sidebar .logout-link:hover {
+            background: rgba(220, 38, 38, 0.12);
+            color: #F87171;
+        }
+
+        /* MAIN CONTENT */
+        .main-content {
+            margin-left: 255px;
+            min-height: 100vh;
+            padding: 32px;
+            background:
+                radial-gradient(circle at 90% 5%, rgba(37, 99, 235, 0.09), transparent 28%),
+                linear-gradient(135deg, #0B1120, #101C35);
+        }
+
+        /* HEADER */
+        .header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 30px;
+            animation: slideDown 0.7s ease;
+        }
+
+        .header h1 {
+            color: #F1F5F9;
+            font-size: 30px;
+            letter-spacing: 0.3px;
+        }
+
+        .header-subtitle {
+            color: #64748B;
+            font-size: 13px;
+            margin-top: 7px;
+        }
+
+        .admin-label {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            background: #151F32;
+            border: 1px solid #263750;
+            padding: 11px 17px;
+            border-radius: 9px;
+            color: #E2E8F0;
+            font-size: 13px;
+            font-weight: bold;
+        }
+
+        .admin-dot {
+            width: 9px;
+            height: 9px;
+            border-radius: 50%;
+            background: #38BDF8;
+            box-shadow: 0 0 10px rgba(56, 189, 248, 0.7);
+        }
+
+        /* WELCOME SECTION */
+        .welcome {
+            position: relative;
+            overflow: hidden;
+            background: linear-gradient(115deg, #172B4A, #151F32);
+            border: 1px solid rgba(56, 189, 248, 0.18);
+            padding: 27px 30px;
+            border-radius: 13px;
+            margin-bottom: 28px;
+            animation: fadeUp 0.8s ease;
+        }
+
+        .welcome::after {
+            content: "";
+            position: absolute;
+            width: 190px;
+            height: 190px;
+            right: -50px;
+            top: -90px;
+            border: 1px solid rgba(56, 189, 248, 0.13);
+            background: rgba(37, 99, 235, 0.08);
+            border-radius: 50%;
+            animation: float 7s ease-in-out infinite;
+        }
+
+        .welcome h2 {
+            color: #38BDF8;
+            font-size: 22px;
+            margin-bottom: 10px;
+        }
+
+        .welcome p {
+            color: #CBD5E1;
+            font-size: 14px;
+            line-height: 1.6;
+        }
+
+        /* DASHBOARD CARDS */
+        .dashboard-cards {
+            display: grid;
+            grid-template-columns: repeat(4, minmax(0, 1fr));
+            gap: 16px;
+        }
+
+        .card {
+            position: relative;
+            overflow: hidden;
+            background: #151F32;
+            border: 1px solid #263750;
+            padding: 18px;
+            border-radius: 12px;
+            min-height: 120px;
+            transition: all 0.3s ease;
+            animation: fadeUp 0.8s ease both;
+        }
+
+        .card:nth-child(1) { animation-delay: 0.10s; }
+        .card:nth-child(2) { animation-delay: 0.18s; }
+        .card:nth-child(3) { animation-delay: 0.26s; }
+        .card:nth-child(4) { animation-delay: 0.34s; }
+        .card:nth-child(5) { animation-delay: 0.42s; }
+        .card:nth-child(6) { animation-delay: 0.50s; }
+
+        .card:hover {
+            transform: translateY(-5px);
+            border-color: rgba(56, 189, 248, 0.5);
+            box-shadow: 0 10px 28px rgba(0, 0, 0, 0.25),
+                        0 0 15px rgba(37, 99, 235, 0.08);
+        }
+
+        .card-top {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 14px;
+        }
+
+        .card h3 {
+            color: #94A3B8;
+            font-size: 13px;
+            font-weight: 600;
+        }
+
+        .card-icon {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            width: 34px;
+            height: 34px;
+            background: rgba(37, 99, 235, 0.15);
+            border: 1px solid rgba(56, 189, 248, 0.13);
+            border-radius: 9px;
+            color: #38BDF8;
+            font-size: 19px;
+        }
+
+        .card p {
+            color: #F1F5F9;
+            font-size: 24px;
+            font-weight: bold;
+            letter-spacing: 0.3px;
+        }
+
+        .card::after {
+            content: "";
+            position: absolute;
+            width: 75px;
+            height: 75px;
+            right: -35px;
+            bottom: -40px;
+            border-radius: 50%;
+            background: rgba(37, 99, 235, 0.08);
+        }
+
+
+/* MONTHLY VIOLATORS GRAPH */
+.violators-chart {
+    background: #151F32;
+    border: 1px solid #263750;
+    border-radius: 13px;
+    padding: 25px;
+    margin-top: 25px;
+    animation: fadeUp 0.9s ease both;
+}
+
+.chart-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 18px;
+    margin-bottom: 30px;
+}
+
+.chart-header h2 {
+    color: #F1F5F9;
+    font-size: 21px;
+    margin-bottom: 7px;
+}
+
+.chart-header p {
+    color: #94A3B8;
+    font-size: 13px;
+}
+
+.year-filter {
+    display: flex;
+    flex-direction: column;
+    gap: 7px;
+}
+
+.year-filter label {
+    color: #94A3B8;
+    font-size: 12px;
+}
+
+.year-filter select {
+    min-width: 130px;
+    padding: 10px 13px;
+    background: #0B1120;
+    color: #F1F5F9;
+    border: 1px solid #334155;
+    border-radius: 8px;
+    outline: none;
+    cursor: pointer;
+}
+
+.year-filter select:focus {
+    border-color: #38BDF8;
+}
+
+.chart-area {
+    width: 100%;
+    min-height: 280px;
+    padding: 15px 5px 0;
+}
+
+.chart-bars {
+    display: grid;
+    grid-template-columns: repeat(12, minmax(0, 1fr));
+    gap: 12px;
+    height: 250px;
+    border-bottom: 1px solid #334155;
+}
+
+.chart-column {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: flex-end;
+    min-width: 0;
+    height: 250px;
+}
+
+.bar-value {
+    color: #F1F5F9;
+    font-size: 12px;
+    font-weight: 700;
+    margin-bottom: 8px;
+}
+
+
+/* GLOWING BAR CHART */
+.bar-track {
+    width: 100%;
+    max-width: 42px;
+    height: 190px;
+    display: flex;
+    align-items: flex-end;
+    justify-content: center;
+    background: rgba(148, 163, 184, 0.08);
+    border-radius: 20px 20px 0 0;
+    overflow: hidden;
+}
+
+.bar-fill {
+    display: block;
+    width: 100%;
+    flex-shrink: 0;
+    background: linear-gradient(
+        180deg,
+        #67E8F9,
+        #38BDF8,
+        #2563EB
+    );
+    border-radius: 20px 20px 0 0;
+    box-shadow: 0 0 12px rgba(56, 189, 248, 0.65);
+    animation: glowBarGrow 1s ease both;
+    transform-origin: bottom;
+}
+
+.bar-fill:hover {
+    filter: brightness(1.3);
+    box-shadow:
+        0 0 12px rgba(56, 189, 248, 0.8),
+        0 0 25px rgba(56, 189, 248, 0.5);
+}
+
+.bar-value {
+    color: #67E8F9;
+    font-size: 13px;
+    font-weight: 800;
+    margin-bottom: 10px;
+    text-shadow: 0 0 10px rgba(56, 189, 248, 0.35);
+}
+
+.bar-month {
+    color: #CBD5E1;
+    font-size: 12px;
+    font-weight: 600;
+    margin-top: 12px;
+}
+
+@keyframes glowBarGrow {
+    from {
+        transform: scaleY(0);
+        opacity: 0.3;
+    }
+    to {
+        transform: scaleY(1);
+        opacity: 1;
+    }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .bar-fill {
+        animation: none !important;
+        transition: none !important;
+    }
+}
+
+
+.bar-month {
+    color: #94A3B8;
+    font-size: 12px;
+    margin-top: 10px;
+}
+
+@keyframes chartBarGrow {
+    from {
+        transform: scaleY(0);
+    }
+    to {
+        transform: scaleY(1);
+    }
+}
+
+@media (max-width: 750px) {
+    .violators-chart {
+        padding: 18px;
+    }
+
+    .chart-bars {
+        gap: 5px;
+    }
+
+    .bar-month {
+        font-size: 10px;
+    }
+
+    .bar-value {
+        font-size: 10px;
+    }
+
+    .bar-track {
+        max-width: 25px;
+    }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .violators-chart,
+    .bar-fill {
+        animation: none !important;
+        transition: none !important;
+    }
+}
+
+
+        /* ANIMATIONS */
+        @keyframes fadeUp {
+            from {
+                opacity: 0;
+                transform: translateY(20px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        @keyframes slideDown {
+            from {
+                opacity: 0;
+                transform: translateY(-15px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        @keyframes float {
+            0%, 100% {
+                transform: translateY(0);
+            }
+            50% {
+                transform: translateY(-15px);
+            }
+        }
+
+        /* RESPONSIVE */
+        @media (max-width: 1100px) {
+            .dashboard-cards {
+                grid-template-columns: repeat(2, minmax(0, 1fr));
+            }
+        }
+
+        @media (max-width: 750px) {
+            .sidebar {
+                width: 75px;
+                padding: 22px 9px;
+            }
+
+            .sidebar h2 {
+                font-size: 17px;
+                margin-bottom: 30px;
+            }
+
+            .sidebar-label {
+                display: none;
+            }
+
+            .sidebar a {
+                justify-content: center;
+                padding: 13px 5px;
+                font-size: 0;
+            }
+
+            .sidebar a .nav-icon {
+                font-size: 19px;
+            }
+
+            .main-content {
+                margin-left: 75px;
+                padding: 22px 16px;
+            }
+
+            .header h1 {
+                font-size: 23px;
+            }
+        }
+
+        @media (max-width: 500px) {
+            .dashboard-cards {
+                grid-template-columns: 1fr;
+            }
+
+            .header {
+                align-items: flex-start;
+                gap: 12px;
+                flex-direction: column;
+            }
+
+            .welcome {
+                padding: 22px;
+            }
+        }
+
+        @media (prefers-reduced-motion: reduce) {
+            *,
+            *::before,
+            *::after {
+                animation-duration: 0.01ms !important;
+                animation-iteration-count: 1 !important;
+                transition-duration: 0.01ms !important;
+            }
+        }
+
+
+/* FIX: FORCE MONTHLY CHART BARS TO DISPLAY */
+.chart-column {
+    display: flex !important;
+    flex-direction: column !important;
+    justify-content: flex-end !important;
+    align-items: center !important;
+}
+
+.bar-track {
+    display: flex !important;
+    flex-direction: column !important;
+    justify-content: flex-end !important;
+    align-items: stretch !important;
+    height: 190px !important;
+    width: 100% !important;
+    overflow: hidden !important;
+    background: rgba(148, 163, 184, 0.08) !important;
+}
+
+.bar-fill {
+    display: block !important;
+    width: 100% !important;
+    flex: 0 0 auto !important;
+    position: relative !important;
+    z-index: 2 !important;
+    background: linear-gradient(
+        to top,
+        #2563EB,
+        #38BDF8,
+        #67E8F9
+    ) !important;
+    border-radius: 20px 20px 0 0 !important;
+    box-shadow: 0 0 15px rgba(56, 189, 248, 0.8) !important;
+    transform: none !important;
+    opacity: 1 !important;
+    animation: none !important;
+}
+
+    </style>
+</head>
+
+<body>
+
+    <aside class="sidebar">
+
+        <h2>VLO<span>MS</span></h2>
+
+        <div class="sidebar-label">MAIN MENU</div>
+
+        <a href="#" class="active">
+            <span class="nav-icon">▦</span>
+            Dashboard
+        </a>
+
+        <a href="{% url 'violation_tickets' %}">
+            <span class="nav-icon">▤</span>
+            Violation Tickets
+        </a>
+
+        <a href="{% url 'violators' %}">
+            <span class="nav-icon">♙</span>
+            Violators
+        </a>
+
+        <a href="{% url 'vehicles' %}">
+            <span class="nav-icon">▣</span>
+            Vehicles
+        </a>
+
+        <a href="{% url 'ordinances' %}">
+            <span class="nav-icon">▧</span>
+            Local Ordinances
+        </a>
+
+        <a href="{% url 'locations' %}">
+            <span class="nav-icon">⌖</span>
+            Locations
+        </a>
+
+        <a href="{% url 'payments' %}">
+            <span class="nav-icon">₱</span>
+            Payments
+        </a>
+
+        <a href="{% url 'reports' %}"
+            class="{% if request.resolver_match.url_name == 'reports' %}active{% endif %}">
+             <span class="nav-icon">▤</span>
+              Reports
+        </a>
+
+        <a href="{% url 'user_management' %}">
+            <span class="nav-icon">♧</span>
+            User Management
+        </a>
+
+        <a href="{% url 'logout' %}" class="logout-link">
+            <span class="nav-icon">⇥</span>
+            Logout
+        </a>
+
+    </aside>
+
+    <main class="main-content">
+
+        <div class="header">
+            <div>
+                <h1>Admin Dashboard</h1>
+                <p class="header-subtitle">
+                    Overview of your ordinance monitoring system
+                </p>
+            </div>
+
+            <div class="admin-label">
+                <span class="admin-dot"></span>
+                Administrator
+            </div>
+        </div>
+
+        <section class="welcome">
+            <h2>Welcome, Admin!</h2>
+            <p>
+                Welcome to the Violation of Local Ordinances
+                Monitoring System. Manage violation tickets,
+                violators, payments, and local ordinances in one place.
+            </p>
+        </section>
+
+        <section class="dashboard-cards">
+
+            <div class="card">
+                <div class="card-top">
+                    <h3>Total Tickets</h3>
+                    <div class="card-icon">▤</div>
+                </div>
+                <p>{{ total_tickets }}</p>
+            </div>
+
+            <div class="card">
+                <div class="card-top">
+                    <h3>Total Violators</h3>
+                    <div class="card-icon">♙</div>
+                </div>
+                <p>{{ total_violators }}</p>
+            </div>
+
+            <div class="card">
+                <div class="card-top">
+                    <h3>Registered Vehicles</h3>
+                    <div class="card-icon">▣</div>
+                </div>
+                <p>{{ total_vehicles }}</p>
+            </div>
+
+            <div class="card">
+                <div class="card-top">
+                    <h3>Total Payments</h3>
+                    <div class="card-icon">₱</div>
+                </div>
+                <p>₱{{ total_payments|floatformat:2 }}</p>
+            </div>
+
+            <div class="card">
+                <div class="card-top">
+                    <h3>Pending User Accounts</h3>
+                    <div class="card-icon">♧</div>
+                </div>
+                <p>{{ total_users_pending }}</p>
+            </div>
+
+            <div class="card">
+                <div class="card-top">
+                    <h3>Total Ordinances</h3>
+                    <div class="card-icon">▧</div>
+                </div>
+                <p>{{ total_ordinances }}</p>
+            </div>
+
+        </section>
+
+
+<!-- MONTHLY VIOLATORS GRAPH -->
+<section class="violators-chart">
+
+    <div class="chart-header">
+        <div>
+            <h2>Monthly Total Violators</h2>
+            <p>Number of distinct violators recorded each month.</p>
+        </div>
+
+        <form method="GET" class="year-filter">
+            <label for="yearSelect">Select Year</label>
+            <select name="year" id="yearSelect" onchange="this.form.submit()">
+                {% for year in available_years %}
+                    <option value="{{ year }}"
+                        {% if selected_year == year %}selected{% endif %}>
+                        {{ year }}
+                    </option>
+                {% endfor %}
+            </select>
+        </form>
+    </div>
+
+    <div class="chart-area">
+        <div class="chart-bars">
+            {% for item in monthly_violators %}
+                <div class="chart-column">
+                    <div class="bar-value">{{ item.count }}</div>
+
+                    <div class="bar-track">
+                        <div class="bar-fill"
+                             data-bar-height="{{ item.bar_height }}">
+                        </div>
+                    </div>
+
+                    <span class="bar-month">{{ item.month }}</span>
+                </div>
+            {% endfor %}
+        </div>
+    </div>
+
+</section>
+
+
+    </main>
+
+</body>
+</html>

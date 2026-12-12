@@ -1,0 +1,507 @@
+{% extends "base.html" %}
+{% block title %}Payments{% endblock %}
+{% block extra_css %}
+<style>
+.welcome{background:#151F32;border:1px solid #263750;padding:25px 28px;border-radius:14px;margin-bottom:25px}
+.welcome h2{color:#38BDF8;margin-bottom:9px;font-size:24px}.welcome p{color:#CBD5E1;line-height:1.6;font-size:14px}
+.table-container{background:#151F32;border:1px solid #263750;padding:25px;border-radius:14px;box-shadow:0 5px 20px rgba(0,0,0,.15);overflow-x:auto}
+.table-header{margin-bottom:20px}.table-header h2{color:#F1F5F9;margin-bottom:7px;font-size:24px}.table-header p{color:#94A3B8;font-size:14px}
+table{width:100%;border-collapse:collapse;min-width:950px}
+th,td{padding:16px 14px;text-align:left;border-bottom:1px solid #263750;font-size:14px}
+th{background:#1D2C45;color:#38BDF8;font-weight:700;white-space:nowrap}td{color:#E2E8F0}
+tbody tr{background:#151F32;transition:background .2s ease}tbody tr:nth-child(even){background:#19263C}tbody tr:hover{background:#20324D}
+.status{padding:7px 13px;border-radius:20px;font-size:12px;font-weight:700;display:inline-block;white-space:nowrap}
+.unpaid{background:rgba(245,158,11,.12);color:#FBBF24;border:1px solid rgba(245,158,11,.25)}
+.partial{background:rgba(56,189,248,.12);color:#38BDF8;border:1px solid rgba(56,189,248,.25)}
+.paid{background:rgba(34,197,94,.12);color:#4ADE80;border:1px solid rgba(34,197,94,.25)}
+.cancelled{background:rgba(148,163,184,.12);color:#CBD5E1;border:1px solid rgba(148,163,184,.25)}
+.empty-message{text-align:center;padding:35px;color:#94A3B8}
+.payment-action-buttons{display:flex;flex-direction:column;align-items:flex-start;gap:8px}
+.record-payment-btn,.payment-history-link{display:inline-flex;align-items:center;justify-content:center;min-width:130px;padding:9px 10px;border-radius:7px;font-size:12px;font-weight:600;font-family:inherit;text-decoration:none;white-space:nowrap;transition:all .2s ease}
+.record-payment-btn{background:#2563EB;color:#FFF!important;border:1px solid #2563EB}
+.record-payment-btn:hover{background:#1D4ED8;border-color:#1D4ED8;color:#FFF!important;box-shadow:0 4px 12px rgba(37,99,235,.25)}
+.payment-history-link{background:rgba(56,189,248,.08);color:#38BDF8!important;border:1px solid #2563EB}
+.payment-history-link:hover{background:#2563EB;color:#FFF!important}
+.payment-unavailable{display:inline-block;color:#94A3B8;font-size:13px;padding:8px 0}
+.table-container::-webkit-scrollbar{height:9px}.table-container::-webkit-scrollbar-track{background:#0B1120;border-radius:10px}
+.table-container::-webkit-scrollbar-thumb{background:#334155;border-radius:10px}.table-container::-webkit-scrollbar-thumb:hover{background:#475569}
+
+/* Existing Payment History modal styles - preserved */
+.history-modal{display:none;position:fixed;inset:0;z-index:9999;padding:24px;background:rgba(2,6,23,.82);backdrop-filter:blur(5px);align-items:center;justify-content:center}
+.history-modal.show{display:flex}
+.history-modal-dialog{width:min(1200px,96vw);height:min(850px,92vh);background:#0B1120;border:1px solid #334155;border-radius:16px;overflow:hidden;box-shadow:0 25px 80px rgba(0,0,0,.55);display:flex;flex-direction:column}
+.history-modal-header{min-height:66px;padding:15px 22px;background:#151F32;border-bottom:1px solid #263750;display:flex;align-items:center;justify-content:space-between;gap:15px}
+.history-modal-header h2{color:#F1F5F9;font-size:20px;margin:0}
+.history-modal-close{width:38px;height:38px;border:1px solid #334155;border-radius:8px;background:#1E2D46;color:#F1F5F9;font-size:25px;line-height:1;cursor:pointer}
+.history-modal-close:hover{background:#334155}
+.history-modal-frame{width:100%;flex:1;border:0;background:#0B1120}
+.history-modal-loading{display:none;color:#94A3B8;text-align:center;padding:15px}
+.history-modal-loading.show{display:block}
+
+/* Record Payment modal */
+.record-payment-overlay{display:none;position:fixed;inset:0;z-index:10000;padding:20px;background:rgba(2,6,23,.85);backdrop-filter:blur(5px);align-items:center;justify-content:center}
+.record-payment-overlay.show{display:flex}
+.record-payment-dialog{width:min(900px,96vw);max-height:92vh;background:#101C30;border:1px solid #29415F;border-radius:14px;overflow:hidden;box-shadow:0 20px 60px rgba(0,0,0,.5);display:flex;flex-direction:column}
+.record-payment-header{padding:20px 25px;background:#151F32;border-bottom:1px solid #263750;display:flex;align-items:center;justify-content:space-between;gap:15px;flex-shrink:0}
+.record-payment-header h2{color:#F1F5F9;font-size:21px;margin:0}
+.record-payment-header p{color:#94A3B8;font-size:13px;margin-top:5px}
+.record-payment-close{width:38px;height:38px;border:1px solid #334155;border-radius:50%;background:#243653;color:#E2E8F0;font-size:23px;cursor:pointer;flex-shrink:0}
+.record-payment-close:hover{background:#7F1D1D;border-color:#EF4444}
+.record-payment-body{padding:24px;overflow-y:auto;min-height:0}
+.record-payment-body .payment-container{
+    max-width:none;width:100%;padding:0;background:transparent;border:0;
+    box-shadow:none;color:#F1F5F9;font-family:inherit;
+}
+.record-payment-body .payment-container h2{
+    color:#38BDF8;font-size:22px;line-height:1.3;margin:0 0 18px;
+}
+.record-payment-body .ticket-info{
+    display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:0;
+    background:#1C2B45;border:1px solid #29415F;border-radius:10px;
+    padding:8px 18px;margin:0 0 18px;
+}
+.record-payment-body .info-item{
+    min-width:0;padding:13px 10px;border-bottom:1px solid #334762;
+}
+.record-payment-body .info-item:nth-last-child(-n+2){border-bottom:0}
+.record-payment-body .info-item span{
+    display:block;color:#94A3B8;font-size:12px;font-weight:600;
+    margin-bottom:6px;line-height:1.4;
+}
+.record-payment-body .info-item strong{
+    display:block;color:#F1F5F9;font-size:15px;font-weight:700;
+    line-height:1.45;overflow-wrap:anywhere;
+}
+.record-payment-body .balance{
+    display:flex;align-items:center;justify-content:space-between;gap:16px;
+    background:rgba(37,99,235,.16);border:1px solid #2563EB;
+    border-radius:10px;padding:15px 18px;margin:0 0 22px;
+}
+.record-payment-body .balance span{
+    color:#38BDF8;font-size:14px;font-weight:600;
+}
+.record-payment-body .balance h2{
+    color:#F1F5F9;font-size:24px;font-weight:750;margin:0;
+    white-space:nowrap;
+}
+.record-payment-body form{display:block;width:100%;margin:0}
+.record-payment-body .form-group{display:block;margin:0 0 17px}
+.record-payment-body .form-group label{
+    display:block;color:#E2E8F0;font-size:13px;font-weight:650;
+    margin:0 0 8px;
+}
+.record-payment-body .form-control{
+    display:block;width:100%;min-height:45px;background:#0B1120;
+    color:#F1F5F9;border:1px solid #334155;border-radius:8px;
+    padding:11px 13px;font:inherit;font-size:14px;line-height:1.4;
+}
+.record-payment-body textarea.form-control{min-height:88px;resize:vertical}
+.record-payment-body .form-control:focus{
+    outline:none;border-color:#38BDF8;
+    box-shadow:0 0 0 3px rgba(56,189,248,.12);
+}
+.record-payment-body .form-control option{background:#151F32;color:#F1F5F9}
+.record-payment-body .buttons{
+    display:flex;justify-content:flex-end;align-items:center;
+    flex-wrap:wrap;gap:10px;margin-top:22px;
+}
+.record-payment-body .btn{
+    display:inline-flex;align-items:center;justify-content:center;
+    min-height:42px;padding:10px 20px;border:1px solid transparent;
+    border-radius:8px;font-family:inherit;font-size:14px;font-weight:650;
+    line-height:1.2;text-decoration:none;cursor:pointer;
+    transition:background .2s ease,border-color .2s ease,transform .2s ease;
+}
+.record-payment-body .btn:disabled{opacity:.65;cursor:wait}
+.record-payment-body .btn-save{background:#2563EB;color:#FFF;border-color:#2563EB}
+.record-payment-body .btn-save:hover{background:#1D4ED8;border-color:#1D4ED8}
+.record-payment-body .btn-cancel{background:#243653;color:#E2E8F0;border-color:#3B506D}
+.record-payment-body .btn-cancel:hover{background:#334B6D;color:#FFF}
+.record-payment-body .error{color:#F87171;font-size:12px;margin-top:6px}
+.record-payment-body .message{
+    padding:11px 14px;margin:0 0 16px;background:rgba(220,38,38,.15);
+    color:#FCA5A5;border:1px solid rgba(248,113,113,.25);border-radius:8px;
+}
+.record-payment-body .helptext,.record-payment-body small{
+    display:block;color:#94A3B8;font-size:12px;margin-top:6px;
+}
+.record-payment-body ul.errorlist{list-style:none;margin:6px 0 0;padding:0;color:#F87171;font-size:12px}
+@media(max-width:600px){
+    .record-payment-body .ticket-info{grid-template-columns:1fr;padding:6px 14px}
+    .record-payment-body .info-item{border-bottom:1px solid #334762!important;padding:11px 4px}
+    .record-payment-body .info-item:last-child{border-bottom:0!important}
+    .record-payment-body .balance{align-items:flex-start;flex-direction:column;gap:6px}
+    .record-payment-body .buttons{justify-content:stretch}
+    .record-payment-body .buttons .btn{flex:1}
+}
+.record-payment-loading,.record-payment-error{padding:50px 20px;text-align:center;color:#94A3B8}
+body.modal-open{overflow:hidden}
+@media(max-width:768px){.table-container{padding:16px}.welcome{padding:20px}.history-modal{padding:8px}.history-modal-dialog{width:100%;height:96vh;border-radius:10px}.history-modal-header{padding:12px 15px}}
+@media(max-width:650px){.record-payment-overlay{padding:8px}.record-payment-dialog{max-height:96vh}.record-payment-header,.record-payment-body{padding:15px}.record-payment-body .ticket-info{grid-template-columns:1fr}}
+@media(prefers-reduced-motion:reduce){.table-container *,.welcome *{transition:none!important}}
+
+
+/* PAYMENTS PAGE ENTRANCE ANIMATIONS */
+.header {
+    animation: paymentFadeDown 0.65s ease both;
+}
+
+.header h1 {
+    animation: paymentFadeDown 0.7s ease both;
+}
+
+.header .admin-label {
+    animation: paymentFadeUp 0.75s ease both;
+}
+
+.welcome {
+    animation: paymentFadeUp 0.8s ease both;
+}
+
+.welcome h2 {
+    animation: paymentFadeDown 0.85s ease both;
+}
+
+.welcome p {
+    animation: paymentFadeUp 0.9s ease both;
+}
+
+.table-container {
+    animation: paymentFadeUp 0.95s ease both;
+}
+
+.table-header {
+    animation: paymentFadeDown 1s ease both;
+}
+
+/* TABLE ROW STAGGER ANIMATION */
+tbody tr {
+    animation: paymentRowEnter 0.5s ease both;
+}
+
+tbody tr:nth-child(1) { animation-delay: 0.08s; }
+tbody tr:nth-child(2) { animation-delay: 0.14s; }
+tbody tr:nth-child(3) { animation-delay: 0.20s; }
+tbody tr:nth-child(4) { animation-delay: 0.26s; }
+tbody tr:nth-child(5) { animation-delay: 0.32s; }
+tbody tr:nth-child(6) { animation-delay: 0.38s; }
+tbody tr:nth-child(7) { animation-delay: 0.44s; }
+tbody tr:nth-child(8) { animation-delay: 0.50s; }
+tbody tr:nth-child(9) { animation-delay: 0.56s; }
+tbody tr:nth-child(10) { animation-delay: 0.62s; }
+
+/* KEYFRAMES */
+@keyframes paymentFadeDown {
+    from {
+        opacity: 0;
+        transform: translateY(-18px);
+    }
+    to {
+        opacity: 1;
+        transform: translateY(0);
+    }
+}
+
+@keyframes paymentFadeUp {
+    from {
+        opacity: 0;
+        transform: translateY(22px);
+    }
+    to {
+        opacity: 1;
+        transform: translateY(0);
+    }
+}
+
+@keyframes paymentRowEnter {
+    from {
+        opacity: 0;
+        transform: translateY(12px);
+    }
+    to {
+        opacity: 1;
+        transform: translateY(0);
+    }
+}
+
+/* REDUCED MOTION ACCESSIBILITY */
+@media (prefers-reduced-motion: reduce) {
+    .header,
+    .header h1,
+    .header .admin-label,
+    .welcome,
+    .welcome h2,
+    .welcome p,
+    .table-container,
+    .table-header,
+    tbody tr {
+        animation: none !important;
+    }
+}
+
+</style>
+{% endblock %}
+
+{% block content %}
+<div class="header">
+    <h1>Payments</h1>
+    <div class="admin-label">Payment Monitoring</div>
+</div>
+
+<section class="welcome">
+    <h2>Payment Management</h2>
+    <p>Monitor violation ticket payments, outstanding balances, and payment status.</p>
+</section>
+
+<section class="table-container">
+    <div class="table-header">
+        <h2>Violation Ticket Payments</h2>
+        <p>List of issued tickets and their payment balances.</p>
+    </div>
+    <table>
+        <thead>
+            <tr>
+                <th>Ticket Number</th><th>Violator</th><th>Violation</th><th>Penalty Amount</th>
+                <th>Total Paid</th><th>Balance</th><th>Status</th><th>Action</th>
+            </tr>
+        </thead>
+        <tbody>
+            {% for ticket in tickets %}
+            <tr>
+                <td>{{ ticket.ticket_number }}</td>
+                <td>{{ ticket.violator }}</td>
+                <td>{{ ticket.ordinance.violation_name }}</td>
+                <td>₱{{ ticket.penalty_amount|floatformat:2 }}</td>
+                <td>₱{{ ticket.total_paid|floatformat:2 }}</td>
+                <td>₱{{ ticket.balance|floatformat:2 }}</td>
+                <td>
+                    {% if ticket.status == 'Paid' %}<span class="status paid">Paid</span>
+                    {% elif ticket.status == 'Partially Paid' %}<span class="status partial">Partially Paid</span>
+                    {% elif ticket.status == 'Cancelled' %}<span class="status cancelled">Cancelled</span>
+                    {% else %}<span class="status unpaid">Unpaid</span>{% endif %}
+                </td>
+                <td>
+                    <div class="payment-action-buttons">
+                        {% if ticket.status != 'Paid' and ticket.status != 'Cancelled' and ticket.balance > 0 %}
+                        <a href="{% url 'record_payment' ticket.id %}" class="record-payment-btn js-record-payment">Record Payment</a>
+                        {% else %}
+                        <span class="payment-unavailable">{% if ticket.status == 'Paid' %}Fully Paid{% else %}Not Available{% endif %}</span>
+                        {% endif %}
+                        <a href="{% url 'payment_history' ticket.id %}" class="payment-history-link js-payment-history">View Payment History</a>
+                    </div>
+                </td>
+            </tr>
+            {% empty %}
+            <tr><td colspan="8" class="empty-message">No violation tickets available.</td></tr>
+            {% endfor %}
+        </tbody>
+    </table>
+</section>
+
+<!-- Record Payment modal -->
+<div class="record-payment-overlay" id="recordPaymentModal" aria-hidden="true">
+    <div class="record-payment-dialog" role="dialog" aria-modal="true" aria-labelledby="recordPaymentTitle">
+        <div class="record-payment-header">
+            <div>
+                <h2 id="recordPaymentTitle">Record Payment</h2>
+                <p>Enter payment details for this violation ticket.</p>
+            </div>
+            <button type="button" class="record-payment-close" id="closeRecordPayment" aria-label="Close modal">&times;</button>
+        </div>
+        <div class="record-payment-body" id="recordPaymentBody">
+            <div class="record-payment-loading">Loading payment information...</div>
+        </div>
+    </div>
+</div>
+
+<!-- Existing Payment History modal - markup and behavior preserved -->
+<div class="history-modal" id="paymentHistoryModal" aria-hidden="true">
+    <div class="history-modal-dialog" role="dialog" aria-modal="true" aria-labelledby="historyModalTitle">
+        <div class="history-modal-header">
+            <h2 id="historyModalTitle">Payment History</h2>
+            <button type="button" class="history-modal-close" id="closePaymentHistoryModal" aria-label="Close">&times;</button>
+        </div>
+        <div class="history-modal-loading" id="historyModalLoading">Loading payment history...</div>
+        <iframe class="history-modal-frame" id="paymentHistoryFrame" title="Payment History" src="about:blank"></iframe>
+    </div>
+</div>
+
+<script>
+(function () {
+    /* Record Payment modal */
+    const recordModal = document.getElementById("recordPaymentModal");
+    const recordBody = document.getElementById("recordPaymentBody");
+    const recordClose = document.getElementById("closeRecordPayment");
+    let activeRecordPaymentUrl = "";
+    let previousRecordFocus = null;
+
+    function openRecordPayment(url, trigger) {
+        activeRecordPaymentUrl = url;
+        previousRecordFocus = trigger || document.activeElement;
+        recordBody.innerHTML = '<div class="record-payment-loading">Loading payment information...</div>';
+        recordModal.classList.add("show");
+        recordModal.setAttribute("aria-hidden", "false");
+        document.body.classList.add("modal-open");
+
+        fetch(url, {headers: {"X-Requested-With": "XMLHttpRequest"}})
+            .then(response => {
+                if (!response.ok) throw new Error("Unable to load the payment form.");
+                return response.text();
+            })
+            .then(html => {
+                const parsed = new DOMParser().parseFromString(html, "text/html");
+                const paymentContainer = parsed.querySelector(".payment-container");
+                if (!paymentContainer) throw new Error("The payment form could not be found.");
+                recordBody.innerHTML = "";
+                recordBody.appendChild(paymentContainer.cloneNode(true));
+                const form = recordBody.querySelector("form");
+                if (form) form.action = activeRecordPaymentUrl;
+                const firstField = recordBody.querySelector("input, select, textarea, button");
+                if (firstField) firstField.focus();
+            })
+            .catch(error => {
+                recordBody.innerHTML = '<div class="record-payment-error"></div>';
+                recordBody.querySelector(".record-payment-error").textContent = error.message;
+            });
+        recordClose.focus();
+    }
+
+    function closeRecordPayment() {
+        recordModal.classList.remove("show");
+        recordModal.setAttribute("aria-hidden", "true");
+        document.body.classList.remove("modal-open");
+        recordBody.innerHTML = '<div class="record-payment-loading">Loading payment information...</div>';
+        activeRecordPaymentUrl = "";
+        if (previousRecordFocus) previousRecordFocus.focus();
+    }
+
+    document.querySelectorAll(".js-record-payment").forEach(link => {
+        link.addEventListener("click", event => {
+            event.preventDefault();
+            openRecordPayment(link.href, link);
+        });
+    });
+
+    recordBody.addEventListener("submit", event => {
+        if (event.target.matches("form")) {
+            event.preventDefault();
+            const form = event.target;
+            const submitButton = form.querySelector('button[type="submit"]');
+            if (submitButton) {
+                submitButton.disabled = true;
+                submitButton.textContent = "Saving...";
+            }
+
+            fetch(activeRecordPaymentUrl, {
+                method: "POST",
+                body: new FormData(form),
+                headers: {"X-Requested-With": "XMLHttpRequest"}
+            })
+            .then(response => {
+                if (response.redirected) {
+                    window.location.reload();
+                    return null;
+                }
+                return response.text();
+            })
+            .then(html => {
+                if (html === null) return;
+                const parsed = new DOMParser().parseFromString(html, "text/html");
+                const paymentContainer = parsed.querySelector(".payment-container");
+                if (!paymentContainer) throw new Error("The server response could not be displayed.");
+                recordBody.innerHTML = "";
+                recordBody.appendChild(paymentContainer.cloneNode(true));
+                const updatedForm = recordBody.querySelector("form");
+                if (updatedForm) updatedForm.action = activeRecordPaymentUrl;
+            })
+            .catch(error => {
+                const existingError = recordBody.querySelector(".record-payment-error");
+                if (existingError) existingError.textContent = error.message;
+                else {
+                    const errorBox = document.createElement("div");
+                    errorBox.className = "record-payment-error";
+                    errorBox.textContent = error.message;
+                    recordBody.prepend(errorBox);
+                }
+            });
+        }
+    });
+
+    recordBody.addEventListener("click", event => {
+        if (event.target.closest(".btn-cancel")) {
+            event.preventDefault();
+            closeRecordPayment();
+        }
+    });
+
+    recordClose.addEventListener("click", closeRecordPayment);
+    recordModal.addEventListener("click", event => {
+        if (event.target === recordModal) closeRecordPayment();
+    });
+
+    /* Payment History modal - existing behavior preserved */
+    const historyModal = document.getElementById("paymentHistoryModal");
+    const historyFrame = document.getElementById("paymentHistoryFrame");
+    const historyClose = document.getElementById("closePaymentHistoryModal");
+    const historyLoading = document.getElementById("historyModalLoading");
+
+    function openHistory(url) {
+        historyLoading.classList.add("show");
+        historyModal.classList.add("show");
+        historyModal.setAttribute("aria-hidden", "false");
+        document.body.classList.add("modal-open");
+        historyFrame.src = url;
+    }
+
+    function closeHistory() {
+        historyModal.classList.remove("show");
+        historyModal.setAttribute("aria-hidden", "true");
+        document.body.classList.remove("modal-open");
+        historyFrame.src = "about:blank";
+        historyLoading.classList.remove("show");
+    }
+
+    document.querySelectorAll(".js-payment-history").forEach(link => {
+        link.addEventListener("click", event => {
+            event.preventDefault();
+            openHistory(link.href);
+        });
+    });
+
+    historyFrame.addEventListener("load", function () {
+        historyLoading.classList.remove("show");
+        try {
+            const doc = historyFrame.contentDocument || historyFrame.contentWindow.document;
+            if (!doc || !doc.head || doc.getElementById("modalHistoryOverrides")) return;
+            const style = doc.createElement("style");
+            style.id = "modalHistoryOverrides";
+            style.textContent = `
+                html,body{background:#0B1120!important;color:#F1F5F9!important;min-height:100%!important;overflow-x:hidden!important}
+                .sidebar{display:none!important}
+                .main-content{margin:0!important;padding:22px!important;min-height:0!important}
+                .header{display:none!important}
+                .card{margin-bottom:18px!important}
+                .table-container{overflow-x:auto!important}
+                table{min-width:750px!important}
+                @media(max-width:700px){.main-content{padding:12px!important}}
+            `;
+            doc.head.appendChild(style);
+        } catch (error) {
+            console.warn("Could not apply modal styling:", error);
+        }
+    });
+
+    historyClose.addEventListener("click", closeHistory);
+    historyModal.addEventListener("click", event => {
+        if (event.target === historyModal) closeHistory();
+    });
+
+    document.addEventListener("keydown", event => {
+        if (event.key === "Escape") {
+            if (recordModal.classList.contains("show")) closeRecordPayment();
+            else if (historyModal.classList.contains("show")) closeHistory();
+        }
+    });
+})();
+</script>
+{% endblock %}

@@ -1,0 +1,543 @@
+
+{% extends "base.html" %}
+{% block title %}Reports{% endblock %}
+
+{% block extra_css %}
+<style>
+.report-heading {
+    margin-bottom: 24px;
+}
+.report-heading h1 {
+    font-size: 28px;
+    margin-bottom: 7px;
+}
+.report-heading p {
+    color: #94A3B8;
+}
+
+.report-filter, .report-card, .report-section {
+    background: #151F32;
+    border: 1px solid #263750;
+    border-radius: 12px;
+    padding: 22px;
+    margin-bottom: 22px;
+}
+
+.report-filter h2, .report-section h2 {
+    font-size: 18px;
+    margin-bottom: 18px;
+}
+
+.filter-row {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: end;
+    gap: 15px;
+}
+
+.filter-group {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+    min-width: 150px;
+}
+
+.filter-group label {
+    color: #CBD5E1;
+    font-size: 13px;
+}
+
+.filter-group input, .filter-group select {
+    background: #0B1120;
+    color: #F1F5F9;
+    border: 1px solid #334155;
+    border-radius: 7px;
+    padding: 11px;
+    min-height: 42px;
+}
+
+.filter-button, .print-button {
+    border: none;
+    border-radius: 7px;
+    padding: 12px 20px;
+    background: #2563EB;
+    color: white;
+    font-weight: bold;
+    cursor: pointer;
+    text-decoration: none;
+}
+
+.filter-button:hover, .print-button:hover {
+    background: #1D4ED8;
+}
+
+.report-cards {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 18px;
+    margin-bottom: 22px;
+}
+
+.report-card {
+    margin-bottom: 0;
+}
+
+.report-card span {
+    display: block;
+    color: #94A3B8;
+    font-size: 13px;
+    margin-bottom: 12px;
+}
+
+.report-card strong {
+    color: #F1F5F9;
+    font-size: 25px;
+}
+
+.report-card.blue strong {
+    color: #38BDF8;
+}
+
+.report-card.green strong {
+    color: #4ADE80;
+}
+
+.report-card.orange strong {
+    color: #FBBF24;
+}
+
+.report-section {
+    overflow-x: auto;
+}
+
+.report-section table {
+    width: 100%;
+    border-collapse: collapse;
+    min-width: 650px;
+}
+
+.report-section th, .report-section td {
+    padding: 13px;
+    text-align: left;
+    border-bottom: 1px solid #263750;
+    font-size: 13px;
+}
+
+.report-section th {
+    background: #1D2C45;
+    color: #38BDF8;
+}
+
+.report-section td {
+    color: #E2E8F0;
+}
+
+.report-actions {
+    display: flex;
+    justify-content: flex-end;
+    margin-bottom: 20px;
+}
+
+.status-paid { color: #4ADE80; }
+.status-partial { color: #38BDF8; }
+.status-unpaid { color: #FBBF24; }
+.status-cancelled { color: #94A3B8; }
+
+@media(max-width: 900px) {
+    .report-cards {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+}
+
+@media(max-width: 550px) {
+    .report-cards {
+        grid-template-columns: 1fr;
+    }
+    .filter-row {
+        flex-direction: column;
+        align-items: stretch;
+    }
+    .filter-group {
+        width: 100%;
+    }
+}
+
+@media print {
+    .sidebar, .header, .report-filter, .report-actions {
+        display: none !important;
+    }
+
+    .main-content {
+        margin: 0 !important;
+        padding: 10px !important;
+        background: white !important;
+        color: black !important;
+    }
+
+    .report-heading h1, .report-heading p,
+    .report-section h2, .report-card strong,
+    .report-card span, .report-section td,
+    .report-section th {
+        color: black !important;
+    }
+
+    .report-card, .report-section {
+        background: white !important;
+        border: 1px solid #ccc !important;
+        break-inside: avoid;
+    }
+
+    .report-section th {
+        background: #eee !important;
+    }
+}
+
+
+/* REPORTS PAGE ENTRANCE ANIMATIONS */
+.report-heading {
+    animation: reportsFadeDown 0.65s ease both;
+}
+
+.report-filter {
+    animation: reportsFadeUp 0.75s ease both;
+}
+
+.report-filter h2 {
+    animation: reportsFadeDown 0.8s ease both;
+}
+
+.report-actions {
+    animation: reportsFadeUp 0.85s ease both;
+}
+
+.report-cards {
+    animation: reportsFadeUp 0.9s ease both;
+}
+
+/* SUMMARY CARDS STAGGER */
+.report-card {
+    animation: reportsCardEnter 0.55s ease both;
+}
+
+.report-card:nth-child(1) { animation-delay: 0.08s; }
+.report-card:nth-child(2) { animation-delay: 0.14s; }
+.report-card:nth-child(3) { animation-delay: 0.20s; }
+.report-card:nth-child(4) { animation-delay: 0.26s; }
+.report-card:nth-child(5) { animation-delay: 0.32s; }
+.report-card:nth-child(6) { animation-delay: 0.38s; }
+.report-card:nth-child(7) { animation-delay: 0.44s; }
+.report-card:nth-child(8) { animation-delay: 0.50s; }
+.report-card:nth-child(9) { animation-delay: 0.56s; }
+
+/* REPORT TABLE SECTIONS */
+.report-section {
+    animation: reportsFadeUp 0.7s ease both;
+}
+
+.report-section:nth-of-type(1) { animation-delay: 0.10s; }
+.report-section:nth-of-type(2) { animation-delay: 0.18s; }
+.report-section:nth-of-type(3) { animation-delay: 0.26s; }
+
+/* TABLE ROW ANIMATION */
+.report-section tbody tr {
+    animation: reportsRowEnter 0.45s ease both;
+}
+
+.report-section tbody tr:nth-child(1) { animation-delay: 0.08s; }
+.report-section tbody tr:nth-child(2) { animation-delay: 0.14s; }
+.report-section tbody tr:nth-child(3) { animation-delay: 0.20s; }
+.report-section tbody tr:nth-child(4) { animation-delay: 0.26s; }
+.report-section tbody tr:nth-child(5) { animation-delay: 0.32s; }
+.report-section tbody tr:nth-child(6) { animation-delay: 0.38s; }
+.report-section tbody tr:nth-child(7) { animation-delay: 0.44s; }
+.report-section tbody tr:nth-child(8) { animation-delay: 0.50s; }
+.report-section tbody tr:nth-child(9) { animation-delay: 0.56s; }
+.report-section tbody tr:nth-child(10) { animation-delay: 0.62s; }
+
+/* KEYFRAMES */
+@keyframes reportsFadeDown {
+    from {
+        opacity: 0;
+        transform: translateY(-18px);
+    }
+    to {
+        opacity: 1;
+        transform: translateY(0);
+    }
+}
+
+@keyframes reportsFadeUp {
+    from {
+        opacity: 0;
+        transform: translateY(22px);
+    }
+    to {
+        opacity: 1;
+        transform: translateY(0);
+    }
+}
+
+@keyframes reportsCardEnter {
+    from {
+        opacity: 0;
+        transform: translateY(18px) scale(0.98);
+    }
+    to {
+        opacity: 1;
+        transform: translateY(0) scale(1);
+    }
+}
+
+@keyframes reportsRowEnter {
+    from {
+        opacity: 0;
+        transform: translateY(10px);
+    }
+    to {
+        opacity: 1;
+        transform: translateY(0);
+    }
+}
+
+/* REDUCED MOTION ACCESSIBILITY */
+@media (prefers-reduced-motion: reduce) {
+    .report-heading,
+    .report-filter,
+    .report-filter h2,
+    .report-actions,
+    .report-cards,
+    .report-card,
+    .report-section,
+    .report-section tbody tr {
+        animation: none !important;
+    }
+}
+
+</style>
+{% endblock %}
+
+{% block content %}
+
+<div class="report-heading">
+    <h1>Reports</h1>
+    <p>Generate daily, monthly, and yearly violation and payment reports.</p>
+</div>
+
+<section class="report-filter">
+    <h2>Report Selection</h2>
+
+    <form method="GET">
+        <div class="filter-row">
+
+            <div class="filter-group">
+                <label>Report Type</label>
+                <select name="type" id="reportType" onchange="updateReportFields()">
+                    <option value="daily" {% if report_type == 'daily' %}selected{% endif %}>Daily</option>
+                    <option value="monthly" {% if report_type == 'monthly' %}selected{% endif %}>Monthly</option>
+                    <option value="yearly" {% if report_type == 'yearly' %}selected{% endif %}>Yearly</option>
+                </select>
+            </div>
+
+            <div class="filter-group" id="dailyField">
+                <label>Select Date</label>
+                <input type="date" name="date" value="{{ selected_date|date:'Y-m-d' }}">
+            </div>
+
+            <div class="filter-group" id="monthlyField">
+                <label>Select Month</label>
+                <select name="month">
+                    {% for number, name in month_choices %}
+                    <option value="{{ number }}" {% if selected_month == number %}selected{% endif %}>
+                        {{ name }}
+                    </option>
+                    {% endfor %}
+                </select>
+            </div>
+
+            <div class="filter-group" id="yearField">
+                <label>Select Year</label>
+                <input type="number" name="year" value="{{ selected_year }}" min="2000" max="2100">
+            </div>
+
+            <button type="submit" class="filter-button">Generate Report</button>
+        </div>
+    </form>
+</section>
+
+<div class="report-actions">
+    <button type="button" class="print-button" onclick="window.print()">
+        Print Report
+    </button>
+</div>
+
+<div class="report-cards">
+
+    <div class="report-card blue">
+        <span>Total Violation Tickets</span>
+        <strong>{{ total_tickets }}</strong>
+    </div>
+
+    <div class="report-card green">
+        <span>Total Payments Collected in Period</span>
+        <strong>₱{{ total_collections|floatformat:2 }}</strong>
+    </div>
+
+    <div class="report-card orange">
+        <span>Total Penalties (Non-cancelled Tickets)</span>
+        <strong>₱{{ total_penalties|floatformat:2 }}</strong>
+    </div>
+
+    <div class="report-card">
+        <span>Paid Tickets</span>
+        <strong>{{ paid_tickets }}</strong>
+    </div>
+
+    <div class="report-card">
+        <span>Partially Paid Tickets</span>
+        <strong>{{ partial_tickets }}</strong>
+    </div>
+
+    <div class="report-card">
+        <span>Unpaid Tickets</span>
+        <strong>{{ unpaid_tickets }}</strong>
+    </div>
+
+    <div class="report-card">
+        <span>Cancelled Tickets</span>
+        <strong>{{ cancelled_tickets }}</strong>
+    </div>
+
+    <div class="report-card green">
+        <span>Total Paid to Date for Selected Tickets</span>
+        <strong>₱{{ total_paid_to_date|floatformat:2 }}</strong>
+    </div>
+
+    <div class="report-card orange">
+        <span>Outstanding Balance</span>
+        <strong>₱{{ total_balance|floatformat:2 }}</strong>
+    </div>
+
+</div>
+
+<section class="report-section">
+    <h2>Violation Tickets</h2>
+
+    <table>
+        <thead>
+            <tr>
+                <th>Ticket Number</th>
+                <th>Violation Date</th>
+                <th>Violator</th>
+                <th>Ordinance</th>
+                <th>Penalty</th>
+                <th>Total Paid</th>
+                <th>Status</th>
+            </tr>
+        </thead>
+
+        <tbody>
+            {% for ticket in tickets %}
+            <tr>
+                <td>{{ ticket.ticket_number }}</td>
+                <td>{{ ticket.violation_date|date:"M d, Y" }}</td>
+                <td>{{ ticket.violator }}</td>
+                <td>{{ ticket.ordinance.violation_name }}</td>
+                <td>₱{{ ticket.penalty_amount|floatformat:2 }}</td>
+                <td>₱{{ ticket.total_paid|floatformat:2 }}</td>
+                <td>{{ ticket.status }}</td>
+            </tr>
+            {% empty %}
+            <tr>
+                <td colspan="7" style="text-align:center;padding:25px;">
+                    No violation tickets found for this period.
+                </td>
+            </tr>
+            {% endfor %}
+        </tbody>
+    </table>
+</section>
+
+<section class="report-section">
+    <h2>Violations by Ordinance</h2>
+
+    <table>
+        <thead>
+            <tr>
+                <th>Ordinance Number</th>
+                <th>Violation Name</th>
+                <th>Total Tickets</th>
+            </tr>
+        </thead>
+
+        <tbody>
+            {% for item in ordinance_breakdown %}
+            <tr>
+                <td>{{ item.ordinance__ordinance_number }}</td>
+                <td>{{ item.ordinance__violation_name }}</td>
+                <td>{{ item.total }}</td>
+            </tr>
+            {% empty %}
+            <tr>
+                <td colspan="3" style="text-align:center;padding:25px;">
+                    No ordinance records found.
+                </td>
+            </tr>
+            {% endfor %}
+        </tbody>
+    </table>
+</section>
+
+<section class="report-section">
+    <h2>Payments Received</h2>
+
+    <table>
+        <thead>
+            <tr>
+                <th>Payment Date</th>
+                <th>Ticket Number</th>
+                <th>Violator</th>
+                <th>Payment Method</th>
+                <th>Received By</th>
+                <th>Amount Paid</th>
+            </tr>
+        </thead>
+
+        <tbody>
+            {% for payment in payments %}
+            <tr>
+                <td>{{ payment.payment_date|date:"M d, Y h:i A" }}</td>
+                <td>{{ payment.ticket.ticket_number }}</td>
+                <td>{{ payment.ticket.violator }}</td>
+                <td>{{ payment.payment_method }}</td>
+                <td>{{ payment.received_by }}</td>
+                <td>₱{{ payment.amount_paid|floatformat:2 }}</td>
+            </tr>
+            {% empty %}
+            <tr>
+                <td colspan="6" style="text-align:center;padding:25px;">
+                    No payments received for this period.
+                </td>
+            </tr>
+            {% endfor %}
+        </tbody>
+    </table>
+</section>
+
+<script>
+function updateReportFields() {
+    const type = document.getElementById('reportType').value;
+
+    document.getElementById('dailyField').style.display =
+        type === 'daily' ? 'flex' : 'none';
+
+    document.getElementById('monthlyField').style.display =
+        type === 'monthly' ? 'flex' : 'none';
+
+    document.getElementById('yearField').style.display =
+        type === 'yearly' || type === 'monthly' ? 'flex' : 'none';
+}
+
+updateReportFields();
+</script>
+
+{% endblock %}

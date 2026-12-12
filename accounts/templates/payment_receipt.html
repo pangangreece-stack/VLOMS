@@ -1,0 +1,526 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Payment Receipt - VLOMS</title>
+
+    <style>
+        * {
+            box-sizing: border-box;
+            font-family: Arial, sans-serif;
+        }
+
+        body {
+            background: #E9EEF5;
+            color: #243B6B;
+            margin: 0;
+            padding: 30px 15px;
+        }
+
+        .receipt {
+            width: 100%;
+            max-width: 760px;
+            margin: auto;
+            background: #FFFFFF;
+            padding: 45px 50px;
+            border: 1px solid #DCE3ED;
+            box-shadow: 0 5px 25px rgba(15, 35, 65, 0.10);
+        }
+
+        /* HEADER */
+
+        .receipt-header {
+            text-align: center;
+            padding-bottom: 22px;
+            border-bottom: 3px solid #243B6B;
+        }
+
+        .receipt-header h1 {
+            margin: 0;
+            font-size: 32px;
+            font-weight: 800;
+            letter-spacing: 2px;
+            color: #243B6B;
+        }
+
+        .receipt-header .system-name {
+            margin: 7px 0 0;
+            font-size: 13px;
+            color: #64748B;
+            letter-spacing: .5px;
+        }
+
+        .receipt-header .office-label {
+            margin-top: 12px;
+            font-size: 11px;
+            font-weight: bold;
+            color: #64748B;
+            letter-spacing: 1px;
+            text-transform: uppercase;
+        }
+
+        /* RECEIPT TITLE */
+
+        .receipt-title {
+            text-align: center;
+            margin: 25px 0;
+        }
+
+        .receipt-title h2 {
+            margin: 0;
+            font-size: 21px;
+            color: #243B6B;
+            letter-spacing: .7px;
+        }
+
+        .receipt-title p {
+            color: #64748B;
+            font-size: 12px;
+            margin-top: 7px;
+        }
+
+        /* RECEIPT IDENTIFICATION */
+
+        .receipt-identification {
+            background: #EFF4FC;
+            border: 1px solid #D9E4F4;
+            border-radius: 8px;
+            padding: 18px 22px;
+            margin-bottom: 28px;
+        }
+
+        .identification-row {
+            display: flex;
+            justify-content: space-between;
+            gap: 15px;
+            margin-bottom: 12px;
+        }
+
+        .identification-row:last-child {
+            margin-bottom: 0;
+        }
+
+        .identification-row span {
+            color: #64748B;
+            font-size: 12px;
+        }
+
+        .identification-row strong {
+            color: #243B6B;
+            font-size: 13px;
+            text-align: right;
+        }
+
+        /* SECTION */
+
+        .section-title {
+            font-size: 13px;
+            font-weight: 800;
+            color: #243B6B;
+            letter-spacing: .8px;
+            margin-bottom: 17px;
+            padding-bottom: 9px;
+            border-bottom: 1px solid #DCE3ED;
+        }
+
+        /* DETAILS */
+
+        .details {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            column-gap: 35px;
+            row-gap: 23px;
+            margin-bottom: 30px;
+        }
+
+        .detail {
+            min-width: 0;
+        }
+
+        .detail label {
+            display: block;
+            color: #64748B;
+            font-size: 12px;
+            margin-bottom: 7px;
+        }
+
+        .detail strong {
+            display: block;
+            color: #243B6B;
+            font-size: 14px;
+            line-height: 1.5;
+            overflow-wrap: anywhere;
+        }
+
+        /* AMOUNT */
+
+        .amount-box {
+            background: #EFF4FC;
+            border: 1px solid #D9E4F4;
+            border-left: 5px solid #2563EB;
+            border-radius: 8px;
+            padding: 24px;
+            text-align: center;
+            margin: 30px 0;
+        }
+
+        .amount-box label {
+            display: block;
+            color: #64748B;
+            font-size: 13px;
+            font-weight: 600;
+            letter-spacing: .5px;
+            margin-bottom: 10px;
+        }
+
+        .amount-box strong {
+            display: block;
+            font-size: 34px;
+            color: #243B6B;
+            font-weight: 800;
+        }
+
+        /* REMARKS */
+
+        .remarks {
+            margin-top: 25px;
+            padding-top: 18px;
+            border-top: 1px solid #DCE3ED;
+        }
+
+        .remarks label {
+            color: #243B6B;
+            font-size: 13px;
+            font-weight: bold;
+        }
+
+        .remarks p {
+            color: #64748B;
+            font-size: 13px;
+            line-height: 1.6;
+            margin-top: 9px;
+            overflow-wrap: anywhere;
+        }
+
+        /* SIGNATURES */
+
+        .signature-section {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 45px;
+            margin-top: 55px;
+        }
+
+        .signature-box {
+            text-align: center;
+        }
+
+        .signature-line {
+            border-top: 1px solid #64748B;
+            margin-bottom: 9px;
+        }
+
+        .signature-box strong {
+            display: block;
+            color: #243B6B;
+            font-size: 12px;
+        }
+
+        .signature-box span {
+            display: block;
+            color: #64748B;
+            font-size: 11px;
+            margin-top: 5px;
+        }
+
+        /* FOOTER */
+
+        .footer {
+            text-align: center;
+            border-top: 1px dashed #AAB6C7;
+            margin-top: 40px;
+            padding-top: 20px;
+        }
+
+        .footer p {
+            color: #64748B;
+            font-size: 12px;
+            line-height: 1.6;
+            margin: 5px 0;
+        }
+
+        .footer .footer-brand {
+            color: #243B6B;
+            font-weight: bold;
+            letter-spacing: .5px;
+        }
+
+        /* ACTION BUTTONS */
+
+        .actions {
+            text-align: center;
+            margin-top: 28px;
+        }
+
+        .actions button,
+        .actions a {
+            display: inline-block;
+            padding: 12px 22px;
+            border: none;
+            border-radius: 6px;
+            background: #243B6B;
+            color: #FFFFFF;
+            text-decoration: none;
+            cursor: pointer;
+            font-size: 13px;
+            font-weight: bold;
+            margin: 5px;
+            transition: .2s ease;
+        }
+
+        .actions button:hover,
+        .actions a:hover {
+            background: #1D4ED8;
+        }
+
+        .actions .back-link {
+            background: #475569;
+        }
+
+        .actions .back-link:hover {
+            background: #334155;
+        }
+
+        /* PRINT SETTINGS */
+
+        @page {
+            size: A4 portrait;
+            margin: 15mm;
+        }
+
+        @media print {
+            body {
+                background: #FFFFFF;
+                padding: 0;
+                margin: 0;
+                -webkit-print-color-adjust: exact;
+                print-color-adjust: exact;
+            }
+
+            .receipt {
+                width: 100%;
+                max-width: none;
+                padding: 15px;
+                border: none;
+                box-shadow: none;
+                margin: 0;
+            }
+
+            .actions {
+                display: none !important;
+            }
+
+            .receipt-identification,
+            .amount-box {
+                -webkit-print-color-adjust: exact;
+                print-color-adjust: exact;
+            }
+        }
+
+        /* RESPONSIVE */
+
+        @media (max-width: 600px) {
+            .receipt {
+                padding: 25px 20px;
+            }
+
+            .details {
+                grid-template-columns: 1fr;
+                row-gap: 17px;
+            }
+
+            .signature-section {
+                gap: 25px;
+            }
+
+            .amount-box strong {
+                font-size: 28px;
+            }
+
+            .receipt-header h1 {
+                font-size: 27px;
+            }
+        }
+
+        @media (prefers-reduced-motion: reduce) {
+            * {
+                transition: none !important;
+            }
+        }
+    </style>
+</head>
+
+<body>
+
+<div class="receipt">
+
+    <!-- RECEIPT HEADER -->
+
+    <div class="receipt-header">
+        <h1>VLOMS</h1>
+
+        <p class="system-name">
+            Violation of Local Ordinances Monitoring System
+        </p>
+
+        <p class="office-label">
+            Payment Transaction Record
+        </p>
+    </div>
+
+
+    <!-- RECEIPT TITLE -->
+
+    <div class="receipt-title">
+        <h2>OFFICIAL PAYMENT RECEIPT</h2>
+        <p>Proof of Payment for Violation Penalty</p>
+    </div>
+
+
+    <!-- RECEIPT IDENTIFICATION -->
+
+    <div class="receipt-identification">
+
+        <div class="identification-row">
+            <span>Receipt Number</span>
+            <strong>PAY-{{ payment.id|stringformat:"04d" }}</strong>
+        </div>
+
+        <div class="identification-row">
+            <span>Violation Ticket Number</span>
+            <strong>{{ payment.ticket.ticket_number }}</strong>
+        </div>
+
+        <div class="identification-row">
+            <span>Payment Date</span>
+            <strong>{{ payment.payment_date|date:"M d, Y h:i A" }}</strong>
+        </div>
+
+    </div>
+
+
+    <!-- PAYER INFORMATION -->
+
+    <div class="section-title">
+        PAYER AND VIOLATION INFORMATION
+    </div>
+
+    <div class="details">
+
+        <div class="detail">
+            <label>Violator Name</label>
+            <strong>{{ payment.ticket.violator }}</strong>
+        </div>
+
+        <div class="detail">
+            <label>Violation</label>
+            <strong>{{ payment.ticket.ordinance.violation_name }}</strong>
+        </div>
+
+        <div class="detail">
+            <label>Payment Method</label>
+            <strong>{{ payment.payment_method }}</strong>
+        </div>
+
+        <div class="detail">
+            <label>Reference Number</label>
+            <strong>{{ payment.reference_number|default:"N/A" }}</strong>
+        </div>
+
+        <div class="detail">
+            <label>Received By</label>
+            <strong>{{ payment.received_by|default:"N/A" }}</strong>
+        </div>
+
+    </div>
+
+
+    <!-- PAYMENT AMOUNT -->
+
+    <div class="section-title">
+        PAYMENT DETAILS
+    </div>
+
+    <div class="amount-box">
+        <label>AMOUNT RECEIVED</label>
+
+        <strong>
+            ₱{{ payment.amount_paid|floatformat:2 }}
+        </strong>
+    </div>
+
+
+    <!-- REMARKS -->
+
+    <div class="remarks">
+        <label>Remarks</label>
+
+        <p>
+            {{ payment.remarks|default:"No additional remarks." }}
+        </p>
+    </div>
+
+
+    <!-- SIGNATURES -->
+
+    <div class="signature-section">
+
+        <div class="signature-box">
+            <div class="signature-line"></div>
+            <strong>{{ payment.received_by|default:"Authorized Personnel" }}</strong>
+            <span>Received By / Authorized Personnel</span>
+        </div>
+
+        <div class="signature-box">
+            <div class="signature-line"></div>
+            <strong>Payment Payer</strong>
+            <span>Signature</span>
+        </div>
+
+    </div>
+
+
+    <!-- FOOTER -->
+
+    <div class="footer">
+        <p>Thank you for your payment.</p>
+
+        <p>
+            Please keep this receipt as proof of your payment transaction.
+        </p>
+
+        <p class="footer-brand">
+            VLOMS - Violation of Local Ordinances Monitoring System
+        </p>
+    </div>
+
+
+    <!-- ACTION BUTTONS -->
+
+    <div class="actions">
+        <button onclick="window.print()">
+            Print Receipt
+        </button>
+
+        <a href="{% url 'payment_history' payment.ticket.id %}"
+           class="back-link">
+            Back to Payment History
+        </a>
+    </div>
+
+</div>
+
+</body>
+</html>

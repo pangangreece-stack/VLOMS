@@ -1,0 +1,236 @@
+
+<style>
+    .ph-modal-content {
+        color: #F1F5F9;
+        font-family: Arial, sans-serif;
+    }
+
+    .ph-modal-content .ph-card {
+        background: #151F32;
+        border: 1px solid #263750;
+        padding: 22px;
+        border-radius: 12px;
+        margin-bottom: 18px;
+    }
+
+    .ph-modal-content h3 {
+        color: #F1F5F9;
+        font-size: 19px;
+        margin-bottom: 10px;
+    }
+
+    .ph-modal-content .ph-description {
+        color: #94A3B8;
+        font-size: 13px;
+        margin-bottom: 20px;
+    }
+
+    .ph-modal-content .ph-ticket-info {
+        display: grid;
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        gap: 20px;
+    }
+
+    .ph-modal-content .ph-label {
+        color: #94A3B8;
+        font-size: 13px;
+        margin-bottom: 7px;
+    }
+
+    .ph-modal-content .ph-value {
+        color: #F1F5F9;
+        font-weight: bold;
+        font-size: 15px;
+        overflow-wrap: anywhere;
+    }
+
+    .ph-modal-content .ph-summary {
+        display: grid;
+        grid-template-columns: repeat(3, minmax(0, 1fr));
+        gap: 12px;
+    }
+
+    .ph-modal-content .ph-summary-box {
+        background: #1B2940;
+        padding: 17px;
+        border-radius: 9px;
+        border-left: 4px solid #2563EB;
+        min-width: 0;
+    }
+
+    .ph-modal-content .ph-summary-box h4 {
+        color: #94A3B8;
+        font-size: 12px;
+        margin-bottom: 10px;
+    }
+
+    .ph-modal-content .ph-summary-box p {
+        color: #38BDF8;
+        font-size: 21px;
+        font-weight: bold;
+        overflow-wrap: anywhere;
+    }
+
+    .ph-modal-content .ph-table-container {
+        width: 100%;
+        overflow-x: auto;
+    }
+
+    .ph-modal-content table {
+        width: 100%;
+        min-width: 700px;
+        border-collapse: collapse;
+    }
+
+    .ph-modal-content th {
+        background: #1E2D46;
+        color: #38BDF8;
+        text-align: left;
+        padding: 13px 10px;
+        font-size: 12px;
+    }
+
+    .ph-modal-content td {
+        padding: 13px 10px;
+        border-bottom: 1px solid #263750;
+        color: #E2E8F0;
+        font-size: 12px;
+        overflow-wrap: anywhere;
+    }
+
+    .ph-modal-content tbody tr:hover {
+        background: #1B2940;
+    }
+
+    .ph-modal-content .ph-receipt-btn {
+        display: inline-block;
+        background: #1D4ED8;
+        color: white;
+        padding: 8px 10px;
+        border-radius: 6px;
+        text-decoration: none;
+        font-size: 12px;
+        font-weight: bold;
+        white-space: nowrap;
+    }
+
+    .ph-modal-content .ph-receipt-btn:hover {
+        background: #2563EB;
+    }
+
+    .ph-modal-content .ph-empty {
+        text-align: center;
+        padding: 25px;
+        color: #94A3B8;
+    }
+
+    @media (max-width: 650px) {
+        .ph-modal-content .ph-ticket-info,
+        .ph-modal-content .ph-summary {
+            grid-template-columns: 1fr;
+        }
+    }
+</style>
+
+<div class="ph-modal-content">
+
+    <section class="ph-card">
+        <h3>Ticket Information</h3>
+        <p class="ph-description">
+            Payment records for this violation ticket.
+        </p>
+
+        <div class="ph-ticket-info">
+            <div>
+                <p class="ph-label">Ticket Number</p>
+                <p class="ph-value">{{ ticket.ticket_number }}</p>
+            </div>
+
+            <div>
+                <p class="ph-label">Violator</p>
+                <p class="ph-value">{{ ticket.violator }}</p>
+            </div>
+
+            <div>
+                <p class="ph-label">Violation</p>
+                <p class="ph-value">{{ ticket.ordinance.violation_name }}</p>
+            </div>
+
+            <div>
+                <p class="ph-label">Penalty Amount</p>
+                <p class="ph-value">₱{{ ticket.penalty_amount|floatformat:2 }}</p>
+            </div>
+        </div>
+    </section>
+
+    <section class="ph-card">
+        <h3>Payment Summary</h3>
+
+        <div class="ph-summary">
+            <div class="ph-summary-box">
+                <h4>Penalty Amount</h4>
+                <p>₱{{ ticket.penalty_amount|floatformat:2 }}</p>
+            </div>
+
+            <div class="ph-summary-box">
+                <h4>Total Paid</h4>
+                <p>₱{{ total_paid|floatformat:2 }}</p>
+            </div>
+
+            <div class="ph-summary-box">
+                <h4>Remaining Balance</h4>
+                <p>₱{{ balance|floatformat:2 }}</p>
+            </div>
+        </div>
+    </section>
+
+    <section class="ph-card">
+        <h3>Payment Records</h3>
+        <p class="ph-description">
+            Complete history of payments recorded for this ticket.
+        </p>
+
+        <div class="ph-table-container">
+            <table>
+                <thead>
+                    <tr>
+                        <th>Payment Date</th>
+                        <th>Amount Paid</th>
+                        <th>Payment Method</th>
+                        <th>Reference Number</th>
+                        <th>Received By</th>
+                        <th>Remarks</th>
+                        <th>Action</th>
+                    </tr>
+                </thead>
+
+                <tbody>
+                    {% for payment in payments %}
+                    <tr>
+                        <td>{{ payment.payment_date|date:"M d, Y h:i A" }}</td>
+                        <td>₱{{ payment.amount_paid|floatformat:2 }}</td>
+                        <td>{{ payment.payment_method }}</td>
+                        <td>{{ payment.reference_number|default:"—" }}</td>
+                        <td>{{ payment.received_by|default:"—" }}</td>
+                        <td>{{ payment.remarks|default:"—" }}</td>
+                        <td>
+                            <a href="{% url 'payment_receipt' payment.id %}"
+                               class="ph-receipt-btn"
+                               target="_blank">
+                                Print Receipt
+                            </a>
+                        </td>
+                    </tr>
+                    {% empty %}
+                    <tr>
+                        <td colspan="7" class="ph-empty">
+                            No payment records found for this ticket.
+                        </td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    </section>
+
+</div>

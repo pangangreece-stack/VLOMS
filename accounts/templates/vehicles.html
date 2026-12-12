@@ -1,0 +1,238 @@
+
+{% extends "base.html" %}
+
+{% block title %}Vehicles{% endblock %}
+
+{% block extra_css %}
+<style>
+    .container {
+        width: 100%;
+        max-width: none;
+        margin: 0 auto;
+    }
+
+    .header {
+        margin-bottom: 30px;
+    }
+
+    .header h1 {
+        color: #F1F5F9;
+        font-size: 32px;
+        font-weight: 700;
+        margin-bottom: 8px;
+    }
+
+    .header p {
+        color: #94A3B8;
+        font-size: 16px;
+    }
+
+    .table-container {
+        background: #151F32;
+        padding: 25px;
+        border: 1px solid #263750;
+        border-radius: 14px;
+        box-shadow: 0 8px 25px rgba(0, 0, 0, 0.15);
+        overflow-x: auto;
+    }
+
+    table {
+        width: 100%;
+        border-collapse: collapse;
+        min-width: 1000px;
+    }
+
+    th, td {
+        padding: 16px 15px;
+        text-align: left;
+        border-bottom: 1px solid #263750;
+    }
+
+    th {
+        background: #1E2D47;
+        color: #38BDF8;
+        font-size: 14px;
+        font-weight: 700;
+        white-space: nowrap;
+    }
+
+    td {
+        color: #F1F5F9;
+        font-size: 14px;
+        font-weight: 500;
+        line-height: 1.5;
+    }
+
+    tbody tr {
+        transition: background 0.2s ease;
+    }
+
+    tbody tr:hover {
+        background: #1B2940;
+    }
+
+    tbody tr:last-child td {
+        border-bottom: none;
+    }
+
+    .empty {
+        text-align: center;
+        color: #94A3B8;
+        padding: 35px;
+        font-size: 14px;
+    }
+
+    @media (max-width: 768px) {
+        .header h1 {
+            font-size: 26px;
+        }
+
+        .table-container {
+            padding: 15px;
+        }
+
+        th, td {
+            padding: 13px 12px;
+        }
+    }
+
+
+/* PAGE ENTRANCE ANIMATIONS */
+
+.header {
+    animation: vehicleFadeDown 0.65s ease both;
+}
+
+.header h1 {
+    animation: vehicleFadeDown 0.7s ease both;
+}
+
+.header p {
+    animation: vehicleFadeUp 0.75s ease both;
+}
+
+.table-container {
+    animation: vehicleFadeUp 0.85s ease both;
+}
+
+/* TABLE ROW STAGGER ANIMATION */
+
+tbody tr {
+    animation: vehicleRowEnter 0.5s ease both;
+}
+
+tbody tr:nth-child(1) { animation-delay: 0.08s; }
+tbody tr:nth-child(2) { animation-delay: 0.14s; }
+tbody tr:nth-child(3) { animation-delay: 0.20s; }
+tbody tr:nth-child(4) { animation-delay: 0.26s; }
+tbody tr:nth-child(5) { animation-delay: 0.32s; }
+tbody tr:nth-child(6) { animation-delay: 0.38s; }
+tbody tr:nth-child(7) { animation-delay: 0.44s; }
+tbody tr:nth-child(8) { animation-delay: 0.50s; }
+tbody tr:nth-child(9) { animation-delay: 0.56s; }
+tbody tr:nth-child(10) { animation-delay: 0.62s; }
+
+@keyframes vehicleFadeDown {
+    from {
+        opacity: 0;
+        transform: translateY(-18px);
+    }
+    to {
+        opacity: 1;
+        transform: translateY(0);
+    }
+}
+
+@keyframes vehicleFadeUp {
+    from {
+        opacity: 0;
+        transform: translateY(22px);
+    }
+    to {
+        opacity: 1;
+        transform: translateY(0);
+    }
+}
+
+@keyframes vehicleRowEnter {
+    from {
+        opacity: 0;
+        transform: translateY(12px);
+    }
+    to {
+        opacity: 1;
+        transform: translateY(0);
+    }
+}
+
+/* ACCESSIBILITY */
+
+@media (prefers-reduced-motion: reduce) {
+    .header,
+    .header h1,
+    .header p,
+    .table-container,
+    tbody tr {
+        animation: none !important;
+    }
+}
+
+</style>
+{% endblock %}
+
+{% block content %}
+
+<div class="container">
+
+    <div class="header">
+        <h1>Registered Vehicles</h1>
+        <p>View all vehicles registered in the system.</p>
+    </div>
+
+    <div class="table-container">
+        <table>
+            <thead>
+                <tr>
+                    <th>#</th>
+                    <th>Plate Number</th>
+                    <th>Vehicle Type</th>
+                    <th>Make</th>
+                    <th>Model</th>
+                    <th>Color</th>
+                    <th>Registration Status</th>
+                    <th>Registration Expiry</th>
+                </tr>
+            </thead>
+
+            <tbody>
+                {% for vehicle in vehicles %}
+                <tr>
+                    <td>{{ forloop.counter }}</td>
+                    <td>{{ vehicle.plate_number }}</td>
+                    <td>{{ vehicle.vehicle_type }}</td>
+                    <td>{{ vehicle.make }}</td>
+                    <td>{{ vehicle.model }}</td>
+                    <td>{{ vehicle.color|default:"—" }}</td>
+                    <td>{{ vehicle.registration_status }}</td>
+                    <td>
+                        {% if vehicle.registration_expiry %}
+                            {{ vehicle.registration_expiry|date:"M d, Y" }}
+                        {% else %}
+                            —
+                        {% endif %}
+                    </td>
+                </tr>
+                {% empty %}
+                <tr>
+                    <td colspan="8" class="empty">
+                        No vehicle records found.
+                    </td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+
+</div>
+
+{% endblock %}

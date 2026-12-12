@@ -1,0 +1,327 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>VLOMS | Login</title>
+
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: Arial, sans-serif;
+        }
+
+        body {
+            min-height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            overflow: hidden;
+            position: relative;
+            background: linear-gradient(135deg, #0B1120, #101C35, #0B1120);
+            color: #F1F5F9;
+        }
+
+        /* Animated background circles */
+        .circle {
+            position: absolute;
+            border-radius: 50%;
+            background: rgba(37, 99, 235, 0.12);
+            border: 1px solid rgba(56, 189, 248, 0.08);
+            animation: float 8s ease-in-out infinite;
+            pointer-events: none;
+        }
+
+        .circle-one {
+            width: 200px;
+            height: 200px;
+            top: 10%;
+            left: 10%;
+        }
+
+        .circle-two {
+            width: 100px;
+            height: 100px;
+            top: 18%;
+            right: 15%;
+            animation-delay: 2s;
+        }
+
+        .circle-three {
+            width: 140px;
+            height: 140px;
+            bottom: 10%;
+            right: 12%;
+            background: rgba(14, 165, 233, 0.10);
+            animation-delay: 4s;
+        }
+
+        .circle-four {
+            width: 65px;
+            height: 65px;
+            bottom: 20%;
+            left: 20%;
+            animation-delay: 1s;
+        }
+
+        @keyframes float {
+            0%, 100% {
+                transform: translateY(0) translateX(0);
+            }
+            50% {
+                transform: translateY(-25px) translateX(12px);
+            }
+        }
+
+        /* Login card */
+        .login-container {
+            position: relative;
+            z-index: 2;
+            width: 400px;
+            max-width: calc(100% - 35px);
+            padding: 40px;
+            border-radius: 16px;
+            background: rgba(21, 31, 50, 0.94);
+            border: 1px solid rgba(56, 189, 248, 0.18);
+            box-shadow: 0 15px 45px rgba(0, 0, 0, 0.4),
+                        0 0 25px rgba(37, 99, 235, 0.08);
+            animation: cardEntrance 0.9s ease forwards;
+            backdrop-filter: blur(12px);
+        }
+
+        @keyframes cardEntrance {
+            from {
+                opacity: 0;
+                transform: translateY(35px) scale(0.96);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0) scale(1);
+            }
+        }
+
+        h1 {
+            text-align: center;
+            color: #F1F5F9;
+            font-size: 36px;
+            letter-spacing: 1px;
+            margin-bottom: 8px;
+        }
+
+        h1 span {
+            color: #38BDF8;
+        }
+
+        .subtitle {
+            text-align: center;
+            color: #94A3B8;
+            font-size: 15px;
+            margin-bottom: 32px;
+        }
+
+        label {
+            display: block;
+            margin-bottom: 9px;
+            color: #E2E8F0;
+            font-size: 14px;
+            font-weight: bold;
+        }
+
+        input {
+            width: 100%;
+            padding: 13px 14px;
+            margin-bottom: 22px;
+            background: #0B1120;
+            border: 1px solid #334155;
+            border-radius: 7px;
+            color: #F1F5F9;
+            font-size: 14px;
+            outline: none;
+            transition: all 0.3s ease;
+        }
+
+        input::placeholder {
+            color: #64748B;
+        }
+
+        input:focus {
+            border-color: #38BDF8;
+            box-shadow: 0 0 0 3px rgba(56, 189, 248, 0.12);
+            background: #101C35;
+        }
+
+        button {
+            width: 100%;
+            padding: 14px;
+            margin-top: 2px;
+            background: #2563EB;
+            color: white;
+            border: 1px solid #2563EB;
+            border-radius: 7px;
+            font-size: 15px;
+            font-weight: bold;
+            cursor: pointer;
+            transition: all 0.3s ease;
+        }
+
+        button:hover {
+            background: #1D4ED8;
+            border-color: #38BDF8;
+            box-shadow: 0 0 20px rgba(37, 99, 235, 0.45);
+            transform: translateY(-2px);
+        }
+
+        button:active {
+            transform: scale(0.98);
+        }
+
+        .back-link {
+            display: block;
+            text-align: center;
+            margin-top: 24px;
+            color: #38BDF8;
+            font-size: 14px;
+            text-decoration: none;
+            transition: all 0.3s ease;
+        }
+
+        .back-link:hover {
+            color: #7DD3FC;
+            text-shadow: 0 0 10px rgba(56, 189, 248, 0.5);
+        }
+
+        /* Django messages */
+        .message {
+            padding: 11px 13px;
+            margin-bottom: 18px;
+            border-radius: 7px;
+            text-align: center;
+            font-size: 13px;
+            font-weight: 600;
+            animation: messageFade 0.5s ease;
+        }
+
+        .message.error {
+            background: rgba(220, 38, 38, 0.15);
+            color: #FCA5A5;
+            border: 1px solid rgba(248, 113, 113, 0.3);
+        }
+
+        .message.success {
+            background: rgba(22, 163, 74, 0.15);
+            color: #86EFAC;
+            border: 1px solid rgba(74, 222, 128, 0.3);
+        }
+
+        .message.warning {
+            background: rgba(217, 119, 6, 0.15);
+            color: #FCD34D;
+            border: 1px solid rgba(251, 191, 36, 0.3);
+        }
+
+        .message.info {
+            background: rgba(37, 99, 235, 0.15);
+            color: #93C5FD;
+            border: 1px solid rgba(96, 165, 250, 0.3);
+        }
+
+        @keyframes messageFade {
+            from {
+                opacity: 0;
+                transform: translateY(-8px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        /* Responsive layout */
+        @media (max-width: 480px) {
+            .login-container {
+                padding: 32px 25px;
+            }
+
+            .circle-one {
+                width: 120px;
+                height: 120px;
+            }
+
+            .circle-three {
+                width: 90px;
+                height: 90px;
+            }
+
+            h1 {
+                font-size: 32px;
+            }
+        }
+
+        /* Accessibility */
+        @media (prefers-reduced-motion: reduce) {
+            *,
+            *::before,
+            *::after {
+                animation-duration: 0.01ms !important;
+                animation-iteration-count: 1 !important;
+                transition-duration: 0.01ms !important;
+            }
+        }
+    </style>
+</head>
+
+<body>
+
+    <!-- Animated Background -->
+    <div class="circle circle-one"></div>
+    <div class="circle circle-two"></div>
+    <div class="circle circle-three"></div>
+    <div class="circle circle-four"></div>
+
+    <!-- Login Form -->
+    <div class="login-container">
+
+        <h1>VLO<span>MS</span></h1>
+        <p class="subtitle">Login to Your Account</p>
+
+        {% if messages %}
+            {% for message in messages %}
+                <p class="message {{ message.tags }}">
+                    {{ message }}
+                </p>
+            {% endfor %}
+        {% endif %}
+
+        <form method="POST">
+            {% csrf_token %}
+
+            <label for="username">Username</label>
+            <input
+                type="text"
+                id="username"
+                name="username"
+                placeholder="Enter your username"
+                required
+            >
+
+            <label for="password">Password</label>
+            <input
+                type="password"
+                id="password"
+                name="password"
+                placeholder="Enter your password"
+                required
+            >
+
+            <button type="submit">Login</button>
+        </form>
+
+        <a href="/" class="back-link">Back to Home</a>
+
+    </div>
+
+</body>
+</html>
