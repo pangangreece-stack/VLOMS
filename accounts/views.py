@@ -1,4 +1,7 @@
-
+import os
+import secrets
+from django.http import HttpResponse
+from django.views.decorators.http import require_POST
 from django.shortcuts import render, redirect, get_object_or_404
 from django.contrib.auth import authenticate, login as auth_login, logout
 from django.contrib import messages
@@ -12,6 +15,7 @@ from .forms import ViolationTicketForm, PaymentForm, RegistrationForm, Ordinance
 from decimal import Decimal
 import calendar
 from django.utils import timezone
+from django.views.decorators.csrf import csrf_exempt
 
 
 def home(request):
@@ -66,6 +70,31 @@ def user_login(request):
         messages.error(request, 'Invalid username or password.')
 
     return render(request, 'login.html')
+
+@csrf_exempt
+@require_POST
+def setup_admin(request):
+    expected_token = os.environ.get('ADMIN_SETUP_TOKEN')
+    supplied_token = request.headers.get('X-Admin-Setup-Token', '')
+
+    if not expected_token or not secrets.compare_digest(
+        supplied_token, expected_token
+    ):
+        return HttpResponse('Unauthorized', status=401)
+
+    user = User.objects.filter(username='admin').first()
+
+    if user is None:
+        return HttpResponse('Admin account not found.', status=404)
+
+    user.role = 'Admin'
+    user.account_status = 'Approved'
+    user.is_staff = True
+    user.is_superuser = True
+    user.is_active = True
+    user.save()
+
+    return HttpResponse('Admin account successfully configured.')
 
 
 @login_required
