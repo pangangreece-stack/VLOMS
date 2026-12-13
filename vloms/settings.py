@@ -113,7 +113,14 @@ if DATABASE_URL:
             'DATABASE_URL must use PostgreSQL when DEBUG is false.'
         )
 
-    import dj_database_url
+    from importlib import import_module
+
+    try:
+        dj_database_url = import_module('dj_database_url')
+    except ModuleNotFoundError as exc:
+        raise ImproperlyConfigured(
+            'The dj-database-url package is required when DATABASE_URL is set.'
+        ) from exc
 
     DATABASES = {
         'default': dj_database_url.parse(

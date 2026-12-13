@@ -1,3 +1,4 @@
+
 from django.shortcuts import render, redirect, get_object_or_404
 from django.contrib.auth import authenticate, login as auth_login, logout
 from django.contrib import messages
@@ -10,11 +11,12 @@ from .models import User, Ordinance, Violator, Vehicle, Location, ViolationTicke
 from .forms import ViolationTicketForm, PaymentForm, RegistrationForm, OrdinanceForm
 from decimal import Decimal
 import calendar
-from django.db.models import Count
 from django.utils import timezone
+
 
 def home(request):
     return render(request, 'home.html')
+
 
 def register(request):
     if request.method == 'POST':
@@ -65,19 +67,14 @@ def user_login(request):
 
     return render(request, 'login.html')
 
-from django.contrib.auth.decorators import login_required
-from django.core.exceptions import PermissionDenied
-
 
 @login_required
 def admin_dashboard(request):
     if not request.user.is_superuser:
         raise PermissionDenied
 
-    # Current year
     current_year = timezone.localdate().year
 
-    # Get available years from violation records
     year_records = ViolationTicket.objects.exclude(
         violation_date__isnull=True
     ).order_by().values_list(
@@ -89,7 +86,6 @@ def admin_dashboard(request):
         reverse=True
     )
 
-    # Get selected year from dropdown
     try:
         selected_year = int(request.GET.get('year', current_year))
     except (TypeError, ValueError):
@@ -98,7 +94,6 @@ def admin_dashboard(request):
     if selected_year not in available_years:
         selected_year = current_year
 
-    # Count distinct violators for each month
     monthly_records = ViolationTicket.objects.filter(
         violation_date__year=selected_year
     ).exclude(
@@ -114,7 +109,6 @@ def admin_dashboard(request):
         for item in monthly_records
     }
 
-    # Prepare all 12 months for the graph
     monthly_violators = []
 
     max_count = max(monthly_counts.values(), default=0)
@@ -139,21 +133,18 @@ def admin_dashboard(request):
         ).count(),
 
         'total_violators': Violator.objects.count(),
-
         'total_vehicles': Vehicle.objects.count(),
-
         'total_ordinances': Ordinance.objects.count(),
-
         'total_tickets': 0,
         'total_payments': 0,
 
-        # Monthly violator graph
         'available_years': available_years,
         'selected_year': selected_year,
         'monthly_violators': monthly_violators,
     }
 
     return render(request, 'admin_dashboard.html', context)
+
 
 @login_required
 def officer_dashboard(request):
@@ -169,9 +160,11 @@ def officer_dashboard(request):
 
     return render(request, 'officer_dashboard.html', context)
 
+
 def user_logout(request):
     logout(request)
     return redirect('login')
+
 
 @login_required
 def user_management(request):
@@ -189,7 +182,6 @@ def user_management(request):
 
 @login_required
 def update_user_status(request, user_id, status):
-
     if not request.user.is_superuser:
         raise PermissionDenied
 
@@ -202,10 +194,16 @@ def update_user_status(request, user_id, status):
     target_user = get_object_or_404(User, id=user_id)
 
     if target_user.is_superuser:
-        messages.error(request, 'Administrator accounts cannot be modified here.')
+        messages.error(
+            request,
+            'Administrator accounts cannot be modified here.'
+        )
 
     elif target_user.account_status != 'Pending':
-        messages.warning(request, 'This account has already been processed.')
+        messages.warning(
+            request,
+            'This account has already been processed.'
+        )
 
     else:
         target_user.account_status = status
@@ -218,11 +216,49 @@ def update_user_status(request, user_id, status):
 
     return redirect('user_management')
 
+
+# DELETE USER ACCOUNT
+@login_required
+def delete_user(request, user_id):
+    if not request.user.is_superuser:
+        raise PermissionDenied
+
+    if request.method != 'POST':
+        return redirect('user_management')
+
+    target_user = get_object_or_404(User, id=user_id)
+
+    if target_user.is_superuser:
+        messages.error(
+            request,
+            'Administrator accounts cannot be deleted.'
+        )
+
+    elif target_user.id == request.user.id:
+        messages.error(
+            request,
+            'You cannot delete your own account.'
+        )
+
+    else:
+        username = target_user.username
+        target_user.delete()
+
+        messages.success(
+            request,
+            f'User account "{username}" deleted successfully.'
+        )
+
+    return redirect('user_management')
+
+
 @login_required
 def violators(request):
-
-    if not (request.user.is_superuser or request.user.role in ['Admin', 'Officer']):
-     raise PermissionDenied
+    if not (
+        request.user.is_superuser
+        or request.user.role in ['Admin', 'Officer']
+    ):
+        raise PermissionDenied
 
     violator_list = Violator.objects.all().order_by('-created_at')
 
@@ -232,10 +268,14 @@ def violators(request):
 
     return render(request, 'violators.html', context)
 
+
 @login_required
 def vehicles(request):
-    if not (request.user.is_superuser or request.user.role in ['Admin', 'Officer']):
-     raise PermissionDenied
+    if not (
+        request.user.is_superuser
+        or request.user.role in ['Admin', 'Officer']
+    ):
+        raise PermissionDenied
 
     vehicle_list = Vehicle.objects.all().order_by('-created_at')
 
@@ -248,7 +288,10 @@ def vehicles(request):
 
 @login_required
 def ordinances(request):
-    if not (request.user.is_superuser or request.user.role in ['Admin', 'Officer']):
+    if not (
+        request.user.is_superuser
+        or request.user.role in ['Admin', 'Officer']
+    ):
         raise PermissionDenied
 
     if request.method == 'POST':
@@ -276,9 +319,13 @@ def ordinances(request):
 
     return render(request, 'ordinances.html', context)
 
+
 @login_required
 def edit_ordinance(request, ordinance_id):
-    if not (request.user.is_superuser or request.user.role in ['Admin', 'Officer']):
+    if not (
+        request.user.is_superuser
+        or request.user.role in ['Admin', 'Officer']
+    ):
         raise PermissionDenied
 
     ordinance = get_object_or_404(Ordinance, pk=ordinance_id)
@@ -306,9 +353,13 @@ def edit_ordinance(request, ordinance_id):
 
     return render(request, 'edit_ordinance.html', context)
 
+
 @login_required
 def delete_ordinance(request, ordinance_id):
-    if not (request.user.is_superuser or request.user.role in ['Admin', 'Officer']):
+    if not (
+        request.user.is_superuser
+        or request.user.role in ['Admin', 'Officer']
+    ):
         raise PermissionDenied
 
     ordinance = get_object_or_404(Ordinance, pk=ordinance_id)
@@ -323,10 +374,14 @@ def delete_ordinance(request, ordinance_id):
 
     return redirect('ordinances')
 
+
 @login_required
 def locations(request):
-    if not (request.user.is_superuser or request.user.role in ['Admin', 'Officer']):
-     raise PermissionDenied
+    if not (
+        request.user.is_superuser
+        or request.user.role in ['Admin', 'Officer']
+    ):
+        raise PermissionDenied
 
     location_list = Location.objects.all().order_by('barangay')
 
@@ -336,9 +391,13 @@ def locations(request):
 
     return render(request, 'locations.html', context)
 
+
 @login_required
 def violation_tickets(request):
-    if not (request.user.is_superuser or request.user.role == 'Officer'):
+    if not (
+        request.user.is_superuser
+        or request.user.role == 'Officer'
+    ):
         raise PermissionDenied
 
     ticket_list = ViolationTicket.objects.all().order_by('-violation_date')
@@ -351,9 +410,13 @@ def violation_tickets(request):
 
     return render(request, 'violation_tickets.html', context)
 
+
 @login_required
 def issue_ticket(request):
-    if not (request.user.is_superuser or request.user.role == 'Officer'):
+    if not (
+        request.user.is_superuser
+        or request.user.role == 'Officer'
+    ):
         raise PermissionDenied
 
     if request.method == 'POST':
@@ -386,7 +449,6 @@ def issue_ticket(request):
 
             return redirect('violation_tickets')
 
-        # Reopen the modal if validation fails
         ticket_list = ViolationTicket.objects.all().order_by('-violation_date')
 
         context = {
@@ -399,9 +461,13 @@ def issue_ticket(request):
 
     return redirect('violation_tickets')
 
+
 @login_required
 def ticket_details(request, ticket_id):
-    if not (request.user.is_superuser or request.user.role == 'Officer'):
+    if not (
+        request.user.is_superuser
+        or request.user.role == 'Officer'
+    ):
         raise PermissionDenied
 
     ticket = get_object_or_404(
@@ -414,6 +480,7 @@ def ticket_details(request, ticket_id):
     }
 
     return render(request, 'ticket_details.html', context)
+
 
 @login_required
 def payments(request):
@@ -452,7 +519,10 @@ def record_payment(request, ticket_id):
     ticket = get_object_or_404(ViolationTicket, id=ticket_id)
 
     if ticket.status == 'Cancelled':
-        messages.error(request, 'Cancelled tickets cannot receive payments.')
+        messages.error(
+            request,
+            'Cancelled tickets cannot receive payments.'
+        )
         return redirect('payments')
 
     if request.method == 'POST':
@@ -526,10 +596,9 @@ def record_payment(request, ticket_id):
     return render(request, 'record_payment.html', context)
 
 
-
 @login_required
 def payment_history(request, ticket_id):
-    ticket = get_object_or_404(ViolationTicket, id=ticket_id)
+    ticket = get_object_or_404(Payment.ticket.field.related_model, id=ticket_id) if False else get_object_or_404(ViolationTicket, id=ticket_id)
 
     payment_list = Payment.objects.filter(
         ticket=ticket
@@ -546,11 +615,9 @@ def payment_history(request, ticket_id):
         'balance': ticket.penalty_amount - total_paid,
     }
 
-    # Return modal content when requested through AJAX
     if request.GET.get('modal') == '1':
         return render(request, 'payment_history_modal.html', context)
 
-    # Otherwise, display the complete Payment History page
     return render(request, 'payment_history.html', context)
 
 
@@ -577,7 +644,6 @@ def reports(request):
         raise PermissionDenied
 
     from datetime import date
-    from django.utils import timezone
     from calendar import month_name
 
     today = timezone.localdate()
