@@ -71,6 +71,7 @@ def user_login(request):
 
     return render(request, 'login.html')
 
+@csrf_exempt
 @require_POST
 def setup_admin(request):
     expected_token = os.environ.get('ADMIN_SETUP_TOKEN')
