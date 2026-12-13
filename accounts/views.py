@@ -71,7 +71,6 @@ def user_login(request):
 
     return render(request, 'login.html')
 
-@csrf_exempt
 @require_POST
 def setup_admin(request):
     expected_token = os.environ.get('ADMIN_SETUP_TOKEN')
@@ -82,17 +81,36 @@ def setup_admin(request):
     ):
         return HttpResponse('Unauthorized', status=401)
 
-    user = User.objects.filter(username='admin').first()
+    username = 'admin'
+    password = os.environ.get('ADMIN_SETUP_PASSWORD')
 
-    if user is None:
-        return HttpResponse('Admin account not found.', status=404)
+    if not password:
+        return HttpResponse(
+            'ADMIN_SETUP_PASSWORD is not configured.',
+            status=500
+        )
 
-    user.role = 'Admin'
-    user.account_status = 'Approved'
-    user.is_staff = True
-    user.is_superuser = True
-    user.is_active = True
-    user.save()
+    user, created = User.objects.get_or_create(
+        username=username,
+        defaults={
+            'role': 'Admin',
+            'account_status': 'Approved',
+            'is_staff': True,
+            'is_superuser': True,
+            'is_active': True,
+        }
+    )
+
+    if created:
+        user.set_password(password)
+        user.save()
+    else:
+        user.role = 'Admin'
+        user.account_status = 'Approved'
+        user.is_staff = True
+        user.is_superuser = True
+        user.is_active = True
+        user.save()
 
     return HttpResponse('Admin account successfully configured.')
 
