@@ -102,16 +102,13 @@ def setup_admin(request):
         }
     )
 
-    if created:
-        user.set_password(password)
-        user.save()
-    else:
-        user.role = 'Admin'
-        user.account_status = 'Approved'
-        user.is_staff = True
-        user.is_superuser = True
-        user.is_active = True
-        user.save()
+    user.role = 'Admin'
+    user.account_status = 'Approved'
+    user.is_staff = True
+    user.is_superuser = True
+    user.is_active = True
+    user.set_password(password)
+    user.save()
 
     return HttpResponse('Admin account successfully configured.')
 
